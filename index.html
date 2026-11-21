@@ -37,6 +37,16 @@
       color: #fb7185 !important; background-color: rgba(244, 63, 94, 0.12) !important;
       border: 1px solid rgba(244, 63, 94, 0.3) !important;
     }
+    .table-qr-banner {
+      background-color: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fbbf24;
+    }
+    .table-qr-card {
+      background-color: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #34d399;
+    }
     .app-footer {
       padding: 20px 16px; text-align: center; border-top: 1px solid #1e293b;
       margin-top: 20px; display: flex; flex-direction: column; align-items: center; gap: 3px;
@@ -199,6 +209,17 @@
         background-color: #ffffff !important;
         border-color: #d6d3d1 !important;
         color: #1c1917 !important;
+      }
+
+      .table-qr-banner {
+        background-color: #fef3c7 !important;
+        border-color: #f59e0b !important;
+        color: #92400e !important;
+      }
+      .table-qr-card {
+        background-color: #ecfdf5 !important;
+        border-color: #10b981 !important;
+        color: #065f46 !important;
       }
 
       .app-footer { border-color: #e2e8f0 !important; }
@@ -489,6 +510,12 @@
         <span id="sim-indicator-pill" class="text-[10px] bg-red-950/50 text-red-400 border border-red-500/40 px-2.5 py-0.5 rounded font-mono font-bold">Cardápio Normal</span>
       </div>
 
+      <div class="w-full mb-2 px-1">
+        <button type="button" id="btn-sim-qr-table" onclick="toggleSimTableMode()" class="w-full py-1.5 px-3 rounded-xl text-[11px] font-black border transition-all flex items-center justify-center gap-1.5 bg-[#0f172a] border-[#1e293b] text-slate-300 hover:text-white cursor-pointer">
+          <span>📷</span> <span id="btn-sim-qr-table-txt">Simular QR Mesa 05: OFF</span>
+        </button>
+      </div>
+
       <div class="w-full max-w-[360px] h-[730px] bg-[#030712] border-[10px] border-[#1e293b] rounded-[44px] shadow-2xl overflow-hidden flex flex-col relative">
         <div class="w-28 h-5 bg-[#1e293b] mx-auto rounded-b-xl z-20 shrink-0"></div>
 
@@ -512,8 +539,17 @@
               </div>
             </div>
 
-            <div class="px-4 pb-1.5 flex items-center">
+            <div id="sim-standard-fee-row" class="mt-1 px-4 py-1.5 border-y border-[#1e293b] flex items-center justify-between text-[10px] text-slate-400">
+              <span id="sim-standard-time-txt">⏰ 35 - 50 min</span>
+              <span id="sim-standard-fee-txt" class="text-emerald-400 font-bold">🛵 Taxa: R$ 7,00</span>
+            </div>
+
+            <div class="px-4 pt-1.5 pb-1 flex items-center">
               <span id="sim-standard-open-status" class="inline-flex items-center gap-1.5 text-[11px] font-black"></span>
+            </div>
+
+            <div id="sim-standard-table-banner" class="hidden mx-3 mt-1 p-2 rounded-xl text-center text-[11px] font-black table-qr-banner">
+              🪑 <span id="sim-standard-table-label">Mesa 05</span> identificada — Faça seu pedido abaixo
             </div>
 
             <div class="p-3 pb-1">
@@ -532,7 +568,7 @@
                 <div class="text-[9.5px] text-slate-400 font-bold uppercase">Subtotal:</div>
                 <div id="sim-standard-total" class="text-sm font-black text-emerald-400">R$ 0,00</div>
               </div>
-              <button type="button" onclick="openSimStandardCheckoutModal()" class="py-2.5 px-4 bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs rounded-xl shadow cursor-pointer">🛒 Finalizar Pedido</button>
+              <button type="button" id="sim-standard-checkout-btn" onclick="openSimStandardCheckoutModal()" class="py-2.5 px-4 bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs rounded-xl shadow cursor-pointer">🛒 Finalizar Pedido</button>
             </div>
           </div>
 
@@ -554,14 +590,18 @@
               </a>
             </div>
 
-            <div class="px-4 pb-1.5 flex items-center justify-center">
+            <div class="px-4 pt-1.5 pb-1 flex items-center justify-center">
               <span id="sim-event-open-status" class="inline-flex items-center gap-1.5 text-[11px] font-black"></span>
+            </div>
+
+            <div id="sim-event-table-banner" class="hidden mx-3 mt-1 p-2 rounded-xl text-center text-[11px] font-black table-qr-banner">
+              🪑 <span id="sim-event-table-label">Mesa 05</span> identificada — Faça seu pedido abaixo
             </div>
 
             <div class="p-2.5 pb-1"><div id="sim-event-categories" class="flex gap-1 overflow-x-auto pb-1 text-[10px] no-scrollbar"></div></div>
             <div class="p-3 flex-1 space-y-2.5" id="sim-event-cards-list"></div>
 
-            <div class="px-3 pb-1">
+            <div id="sim-event-logistics-wrapper" class="px-3 pb-1">
               <section class="bg-[#201a17] border border-[#3c2f29] text-[#e7e5e4] rounded-2xl p-3.5 text-xs space-y-1.5 shadow">
                 <div class="text-[#f59e0b] font-bold flex items-center gap-1.5 text-xs">
                   <i class="fa-solid fa-truck-ramp-box"></i> <span>Logística & Deslocamento</span>
@@ -583,7 +623,7 @@
 
             <div class="p-3 bg-[#1c1613] border-t border-stone-800 sticky bottom-0 z-10 space-y-1">
               <div id="sim-event-chosen-pill" class="text-[10px] text-center font-bold text-amber-400">0 pratos/serviços selecionados</div>
-              <button type="button" onclick="openSimQuoteModal()" class="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs flex items-center justify-center gap-2 shadow-lg cursor-pointer">
+              <button type="button" id="sim-event-quote-btn" onclick="openSimQuoteModal()" class="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs flex items-center justify-center gap-2 shadow-lg cursor-pointer">
                 <i class="fa-brands fa-whatsapp text-sm"></i> Solicitar Orçamento / Agendamento
               </button>
             </div>
@@ -593,13 +633,17 @@
           <div id="sim-standard-checkout-modal" class="hidden absolute inset-0 z-40 bg-black/80 backdrop-blur-sm p-4 flex flex-col justify-between text-xs overflow-y-auto">
             <div class="space-y-2.5">
               <div class="flex items-center justify-between pb-2 border-b border-[#1e293b]">
-                <h4 class="font-bold text-white text-sm">🛒 Concluir Pedido</h4>
+                <h4 id="sim-std-checkout-title" class="font-bold text-white text-sm">🛒 Concluir Pedido</h4>
                 <button type="button" onclick="closeSimStandardCheckoutModal()" class="text-slate-400 font-bold">✕</button>
               </div>
 
-              <div class="grid grid-cols-2 gap-1.5 p-1 bg-[#090d16] rounded-xl border border-[#1e293b]">
+              <div id="sim-std-order-type-toggle" class="grid grid-cols-2 gap-1.5 p-1 bg-[#090d16] rounded-xl border border-[#1e293b]">
                 <button type="button" id="sim-btn-delivery" onclick="setSimOrderType('delivery')" class="py-1.5 text-[11px] font-black rounded-lg bg-red-600 text-white shadow">🛵 Entrega</button>
                 <button type="button" id="sim-btn-pickup" onclick="setSimOrderType('pickup')" class="py-1.5 text-[11px] font-bold rounded-lg text-slate-400">🏪 Retirada</button>
+              </div>
+
+              <div id="sim-std-table-confirm" class="hidden p-2.5 rounded-xl text-[11px] font-black text-center table-qr-card">
+                🪑 <span id="sim-std-table-confirm-label">Mesa 05</span> • ✓ Via QR Code • Taxa R$ 0,00
               </div>
 
               <div id="sim-std-checkout-items" class="bg-[#090d16] p-2 rounded-xl border border-[#1e293b] space-y-1 text-[11px] max-h-24 overflow-y-auto"></div>
@@ -636,21 +680,25 @@
           <div id="sim-quote-modal" class="hidden absolute inset-0 z-40 bg-black/80 backdrop-blur-sm p-4 flex flex-col justify-between text-xs overflow-y-auto">
             <div class="space-y-2.5">
               <div class="flex items-center justify-between pb-2 border-b border-stone-800">
-                <h4 class="font-bold text-white text-sm flex items-center gap-1.5"><i class="fa-solid fa-calendar-check text-amber-500"></i> Proposta para Buffet & Evento</h4>
+                <h4 id="sim-ev-quote-title" class="font-bold text-white text-sm flex items-center gap-1.5"><i class="fa-solid fa-calendar-check text-amber-500"></i> Proposta para Buffet & Evento</h4>
                 <button type="button" onclick="closeSimQuoteModal()" class="text-stone-400 font-bold">✕</button>
               </div>
 
               <div id="sim-quote-chosen-box" class="bg-[#120f0e] border border-amber-500/30 p-2.5 rounded-xl space-y-1.5 text-[11px]"></div>
 
+              <div id="sim-ev-table-confirm" class="hidden p-2.5 rounded-xl text-[11px] font-black text-center table-qr-card">
+                🪑 <span id="sim-ev-table-confirm-label">Mesa 05</span> • ✓ Via QR Code • Sem taxa de deslocamento
+              </div>
+
               <input id="sim-quote-name" type="text" placeholder="Seu Nome *" class="w-full bg-[#1c1613] border border-stone-700 p-2 rounded-lg text-white text-xs outline-none">
               <input id="sim-quote-phone" type="tel" placeholder="WhatsApp com DDD *" class="w-full bg-[#1c1613] border border-stone-700 p-2 rounded-lg text-white text-xs outline-none">
-              <div class="grid grid-cols-2 gap-2">
+              <div id="sim-ev-field-datetime" class="grid grid-cols-2 gap-2">
                 <input id="sim-quote-date" type="date" class="w-full bg-[#1c1613] border border-stone-700 p-2 rounded-lg text-white text-xs outline-none">
                 <input id="sim-quote-time" type="time" class="w-full bg-[#1c1613] border border-stone-700 p-2 rounded-lg text-white text-xs outline-none">
               </div>
               <input id="sim-quote-guests" type="number" min="1" placeholder="Nº de Convidados *" class="w-full bg-[#1c1613] border border-stone-700 p-2 rounded-lg text-white text-xs outline-none">
               
-              <div class="space-y-1 bg-[#181310] p-2 rounded-xl border border-stone-800">
+              <div id="sim-ev-field-location" class="space-y-1 bg-[#181310] p-2 rounded-xl border border-stone-800">
                 <div class="flex items-center gap-1.5">
                   <input id="sim-quote-cep" type="text" maxlength="9" placeholder="CEP (00000-000)" class="w-32 bg-[#120f0e] border border-stone-700 px-2 py-1.5 rounded-lg text-white text-xs outline-none font-mono focus:border-amber-500">
                   <span id="sim-cep-status" class="text-[10px] text-amber-400 font-semibold truncate"></span>
@@ -769,6 +817,25 @@
     let simLogoClicks = 0;
     let simLogoTimer = null;
     let isAdminAuthenticated = false;
+    let simTableMode = false;
+    const SIM_TABLE_LABEL = 'Mesa 05';
+
+    function toggleSimTableMode() {
+      simTableMode = !simTableMode;
+      const btn = document.getElementById('btn-sim-qr-table');
+      const txt = document.getElementById('btn-sim-qr-table-txt');
+      if (btn && txt) {
+        if (simTableMode) {
+          btn.className = 'w-full py-1.5 px-3 rounded-xl text-[11px] font-black border transition-all flex items-center justify-center gap-1.5 bg-amber-600 border-amber-500 text-white shadow cursor-pointer';
+          txt.textContent = 'Simular QR Mesa 05: ATIVO';
+        } else {
+          btn.className = 'w-full py-1.5 px-3 rounded-xl text-[11px] font-black border transition-all flex items-center justify-center gap-1.5 bg-[#0f172a] border-[#1e293b] text-slate-300 hover:text-white cursor-pointer';
+          txt.textContent = 'Simular QR Mesa 05: OFF';
+        }
+      }
+      renderSimulatorView();
+    }
+
 	const DEFAULT_SHEET_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbyRtP0JthK_60x6Dzt7dMuLTcUWWjokTn93tRAh2vwLqe_lCqMbgUGJaIt1rYzPhwgC/exec';
     function getActiveSheetWebhookUrl(st) {
       const storeObj = st || getActiveStore();
@@ -1469,8 +1536,8 @@
         salesBadge.className = sUnlocked ? 'text-[10px] font-bold text-emerald-400' : 'text-[10px] font-bold text-amber-500';
         salesBadge.textContent = sUnlocked ? '✓ Status: Desbloqueado para o Dono' : '🔒 Status: Bloqueado para o Dono';
         salesBtn.className = sUnlocked 
-          ? 'px-3.5 py-2 text-xs font-black rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white shadow' 
-          : 'px-3.5 py-2 text-xs font-black rounded-xl bg-amber-600 hover:bg-amber-500 text-white shadow';
+          ? 'px-3.5 py-2 text-xs font-black rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white shadow cursor-pointer' 
+          : 'px-3.5 py-2 text-xs font-black rounded-xl bg-amber-600 hover:bg-amber-500 text-white shadow cursor-pointer';
         salesBtn.textContent = sUnlocked ? '🔓 Desbloqueado' : '🔒 Bloqueado';
       }
 
@@ -1480,8 +1547,8 @@
         stockBadge.className = stUnlocked ? 'text-[10px] font-bold text-emerald-400' : 'text-[10px] font-bold text-amber-500';
         stockBadge.textContent = stUnlocked ? '✓ Status: Desbloqueado para o Dono' : '🔒 Status: Bloqueado para o Dono';
         stockBtn.className = stUnlocked 
-          ? 'px-3.5 py-2 text-xs font-black rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white shadow' 
-          : 'px-3.5 py-2 text-xs font-black rounded-xl bg-amber-600 hover:bg-amber-500 text-white shadow';
+          ? 'px-3.5 py-2 text-xs font-black rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white shadow cursor-pointer' 
+          : 'px-3.5 py-2 text-xs font-black rounded-xl bg-amber-600 hover:bg-amber-500 text-white shadow cursor-pointer';
         stockBtn.textContent = stUnlocked ? '🔓 Desbloqueado' : '🔒 Bloqueado';
       }
     }
@@ -1795,6 +1862,21 @@
 
     function renderSimulatorStandardContent() {
       document.getElementById('sim-standard-name').textContent = standardStore.name.toUpperCase();
+      const tblBanner = document.getElementById('sim-standard-table-banner');
+      if (tblBanner) tblBanner.classList.toggle('hidden', !simTableMode);
+      const timeTxt = document.getElementById('sim-standard-time-txt');
+      if (timeTxt) timeTxt.textContent = '⏰ ' + (standardStore.deliveryTime || '35 - 50 min');
+      const feeTxt = document.getElementById('sim-standard-fee-txt');
+      if (feeTxt) {
+        feeTxt.textContent = simTableMode
+          ? ('🪑 ' + SIM_TABLE_LABEL + ' • Taxa Grátis')
+          : ('🛵 Taxa: R$ ' + Number(standardStore.deliveryFee || 0).toFixed(2).replace('.', ','));
+      }
+      const ckBtn = document.getElementById('sim-standard-checkout-btn');
+      if (ckBtn) {
+        ckBtn.textContent = simTableMode ? ('🛒 Finalizar (' + SIM_TABLE_LABEL + ')') : '🛒 Finalizar Pedido';
+      }
+
       const catBox = document.getElementById('sim-standard-categories');
       const allCats = ['Todos', ...new Set(standardItems.map(x => x.category).filter(Boolean))];
       catBox.innerHTML = allCats.map(c => `
@@ -1863,6 +1945,17 @@
 
     function renderSimulatorEventContent() {
       document.getElementById('sim-event-store-name').textContent = eventStore.name;
+      const evBanner = document.getElementById('sim-event-table-banner');
+      if (evBanner) evBanner.classList.toggle('hidden', !simTableMode);
+      const logWrapper = document.getElementById('sim-event-logistics-wrapper');
+      if (logWrapper) logWrapper.classList.toggle('hidden', simTableMode);
+      const evBtn = document.getElementById('sim-event-quote-btn');
+      if (evBtn) {
+        evBtn.innerHTML = simTableMode
+          ? ('<i class="fa-solid fa-utensils text-sm"></i> Enviar Pedido (' + SIM_TABLE_LABEL + ')')
+          : '<i class="fa-brands fa-whatsapp text-sm"></i> Solicitar Orçamento / Agendamento';
+      }
+
       const catBox = document.getElementById('sim-event-categories');
       const cats = [{ id: 'all', label: 'Todos' }, { id: 'pacotes', label: '🔥 Pacotes' }, { id: 'carnes', label: '🥩 Carnes' }, { id: 'acompanhamentos', label: '🥗 Guarnições' }, { id: 'bebidas', label: '🍻 Bebidas' }];
       catBox.innerHTML = cats.map(c => `
@@ -2022,7 +2115,7 @@
 
     function atualizarTaxaDeslocamentoSimulador() {
       const seq = ++_taxaSeq;
-      if (simOrderType !== 'delivery') { aplicarTaxaDeslocamentoSimulador(null); return Promise.resolve(); }
+      if (simTableMode || simOrderType !== 'delivery') { aplicarTaxaDeslocamentoSimulador(null); return Promise.resolve(); }
       const cepCliente = cepDigitos((document.getElementById('sim-std-cust-cep') || {}).value);
       if (cepCliente.length !== 8) { aplicarTaxaDeslocamentoSimulador(null); return Promise.resolve(); }
       return Promise.all([coordenadasOrigem(standardStore), obterCoordenadasCep(cepCliente)])
@@ -2066,6 +2159,7 @@
 
     function atualizarTaxaDeslocamentoEvento() {
       const seq = ++_taxaEventoSeq;
+      if (simTableMode) return Promise.resolve();
       const cepCliente = cepDigitos((document.getElementById('sim-quote-cep') || {}).value);
       if (cepCliente.length !== 8) { aplicarTaxaEventoSimulador(null); return Promise.resolve(); }
       return Promise.all([coordenadasOrigem(eventStore), obterCoordenadasCep(cepCliente)])
@@ -2078,6 +2172,7 @@
     }
 
     function setSimOrderType(type) {
+      if (simTableMode) return;
       simOrderType = type;
       const isDel = type === 'delivery';
       document.getElementById('sim-btn-delivery').className = isDel ? "py-1.5 text-[11px] font-black rounded-lg bg-red-600 text-white shadow" : "py-1.5 text-[11px] font-bold rounded-lg text-slate-400";
@@ -2098,14 +2193,40 @@
         return `<div class="flex justify-between text-white"><span>${q}x ${esc(item ? item.name : 'Item')}</span><span class="font-bold text-emerald-400">R$ ${((item ? item.price : 0) * q).toFixed(2).replace('.', ',')}</span></div>`;
       }).join('');
 
-      simTaxaEntregaAtual = Number(standardStore.deliveryFee || 0);
-      simDistanciaEntregaAtual = null;
-      document.getElementById('sim-delivery-fee-display').textContent = Number(standardStore.deliveryFee || 0).toFixed(2).replace('.', ',');
-      document.getElementById('sim-pickup-address-text').textContent = standardStore.pickupAddress || 'Balcão da Loja';
-      setSimOrderType('delivery');
+      const titleEl = document.getElementById('sim-std-checkout-title');
+      const toggleBox = document.getElementById('sim-std-order-type-toggle');
+      const tableConfirm = document.getElementById('sim-std-table-confirm');
+      const nameInput = document.getElementById('sim-std-cust-name');
+      const phoneInput = document.getElementById('sim-std-cust-phone');
 
-      setupCepAutocomplete('sim-std-cust-cep', 'sim-std-cust-addr', 'sim-std-cep-status', atualizarTaxaDeslocamentoSimulador);
-      atualizarTaxaDeslocamentoSimulador();
+      if (simTableMode) {
+        if (titleEl) titleEl.textContent = '🪑 Pedido na Mesa (' + SIM_TABLE_LABEL + ')';
+        if (toggleBox) toggleBox.classList.add('hidden');
+        if (tableConfirm) tableConfirm.classList.remove('hidden');
+        document.getElementById('sim-box-delivery').classList.add('hidden');
+        document.getElementById('sim-box-pickup').classList.add('hidden');
+        if (phoneInput) phoneInput.placeholder = 'Seu WhatsApp (opcional na mesa)';
+        try {
+          const savedName = sessionStorage.getItem('SIM_TABLE_CUSTOMER_NAME');
+          if (savedName && nameInput && !nameInput.value.trim()) nameInput.value = savedName;
+        } catch (e) {}
+        simTaxaEntregaAtual = 0;
+        simDistanciaEntregaAtual = null;
+        updateSimCheckoutSummary();
+      } else {
+        if (titleEl) titleEl.textContent = '🛒 Concluir Pedido';
+        if (toggleBox) toggleBox.classList.remove('hidden');
+        if (tableConfirm) tableConfirm.classList.add('hidden');
+        if (phoneInput) phoneInput.placeholder = 'Seu WhatsApp *';
+        simTaxaEntregaAtual = Number(standardStore.deliveryFee || 0);
+        simDistanciaEntregaAtual = null;
+        document.getElementById('sim-delivery-fee-display').textContent = Number(standardStore.deliveryFee || 0).toFixed(2).replace('.', ',');
+        document.getElementById('sim-pickup-address-text').textContent = standardStore.pickupAddress || 'Balcão da Loja';
+        setSimOrderType('delivery');
+
+        setupCepAutocomplete('sim-std-cust-cep', 'sim-std-cust-addr', 'sim-std-cep-status', atualizarTaxaDeslocamentoSimulador);
+        atualizarTaxaDeslocamentoSimulador();
+      }
 
       document.getElementById('sim-standard-checkout-modal').classList.remove('hidden');
     }
@@ -2118,26 +2239,40 @@
         const item = standardItems.find(x => String(x.id) === String(id));
         if (item) sub += item.price * standardCart[id];
       });
-      const fee = simOrderType === 'delivery' ? simTaxaEntregaAtual : 0;
+      const fee = simTableMode ? 0 : (simOrderType === 'delivery' ? simTaxaEntregaAtual : 0);
       document.getElementById('sim-checkout-total-val').textContent = 'R$ ' + (sub + fee).toFixed(2).replace('.', ',');
     }
 
     function submitSimStandardWhatsapp() {
       const name = document.getElementById('sim-std-cust-name').value.trim();
+      const phone = document.getElementById('sim-std-cust-phone').value.trim();
       const addr = document.getElementById('sim-std-cust-addr').value.trim();
       const cep = (document.getElementById('sim-std-cust-cep')?.value || '').trim();
       if (!name) { alert('Informe seu nome.'); return; }
-      if (simOrderType === 'delivery' && !addr) { alert('Informe o endereço de entrega.'); return; }
+      if (!simTableMode && simOrderType === 'delivery' && !addr) { alert('Informe o endereço de entrega.'); return; }
+
+      if (simTableMode) {
+        try { sessionStorage.setItem('SIM_TABLE_CUSTOMER_NAME', name); } catch (e) {}
+      }
 
       let sub = 0;
       let text = `*NOVO PEDIDO - ${standardStore.name}*\n`;
-      text += `*Cliente:* ${name}\n`;
-      text += `*Tipo:* ${simOrderType === 'delivery' ? '🛵 Entrega' : '🏪 Retirada no Local'}\n`;
-      if (simOrderType === 'delivery') {
-        text += `*Endereço:* ${addr}${cep ? ` (CEP: ${cep})` : ''}\n`;
-        if (simDistanciaEntregaAtual !== null) text += `*Deslocamento:* ${simDistanciaEntregaAtual.toFixed(1).replace('.', ',')} km\n`;
+      if (simTableMode) {
+        text += `*🪑 MESA:* ${SIM_TABLE_LABEL}\n`;
+        text += `*Tipo:* 🪑 Pedido na Mesa (QR Code)\n`;
+        text += `*Local:* ${SIM_TABLE_LABEL} (Consumo no Restaurante)\n`;
+        text += `*Cliente:* ${name}\n`;
+        if (phone) text += `*WhatsApp:* ${phone}\n`;
       } else {
-        text += `*Retirada em:* ${standardStore.pickupAddress}\n`;
+        text += `*Cliente:* ${name}\n`;
+        if (phone) text += `*WhatsApp:* ${phone}\n`;
+        text += `*Tipo:* ${simOrderType === 'delivery' ? '🛵 Entrega' : '🏪 Retirada no Local'}\n`;
+        if (simOrderType === 'delivery') {
+          text += `*Endereço:* ${addr}${cep ? ` (CEP: ${cep})` : ''}\n`;
+          if (simDistanciaEntregaAtual !== null) text += `*Deslocamento:* ${simDistanciaEntregaAtual.toFixed(1).replace('.', ',')} km\n`;
+        } else {
+          text += `*Retirada em:* ${standardStore.pickupAddress}\n`;
+        }
       }
       text += `\n*Itens:*\n`;
       Object.keys(standardCart).forEach(id => {
@@ -2147,9 +2282,9 @@
           text += `• ${standardCart[id]}x ${item.name} - R$ ${(item.price * standardCart[id]).toFixed(2).replace('.', ',')}\n`;
         }
       });
-      const fee = simOrderType === 'delivery' ? simTaxaEntregaAtual : 0;
+      const fee = simTableMode ? 0 : (simOrderType === 'delivery' ? simTaxaEntregaAtual : 0);
       text += `\n*Subtotal:* R$ ${sub.toFixed(2).replace('.', ',')}\n`;
-      text += `*Taxa:* ${fee > 0 ? 'R$ ' + fee.toFixed(2).replace('.', ',') : 'Grátis'}\n`;
+      text += `*Taxa:* ${fee > 0 ? 'R$ ' + fee.toFixed(2).replace('.', ',') : 'Grátis (R$ 0,00)'}\n`;
       text += `*Total:* R$ ${(sub + fee).toFixed(2).replace('.', ',')}`;
 
       window.open(`https://wa.me/${waNumber(standardStore.whatsapp)}?text=${encodeURIComponent(text)}`, '_blank');
@@ -2157,17 +2292,43 @@
     }
 
     function openSimQuoteModal() {
-      setupStrictDateBlock('sim-quote-date');
-      const dateInput = document.getElementById('sim-quote-date');
-      if (dateInput) {
-        const today = getTodayDateString();
-        dateInput.min = today;
-        if (dateInput.value && dateInput.value < today) {
-          dateInput.value = '';
-        }
-      }
+      const titleEl = document.getElementById('sim-ev-quote-title');
+      const tableConfirm = document.getElementById('sim-ev-table-confirm');
+      const dtField = document.getElementById('sim-ev-field-datetime');
+      const guestsField = document.getElementById('sim-quote-guests');
+      const locField = document.getElementById('sim-ev-field-location');
+      const nameInput = document.getElementById('sim-quote-name');
+      const phoneInput = document.getElementById('sim-quote-phone');
 
-      setupCepAutocomplete('sim-quote-cep', 'sim-quote-location', 'sim-cep-status');
+      if (simTableMode) {
+        if (titleEl) titleEl.innerHTML = '<i class="fa-solid fa-utensils text-amber-500"></i> Pedido na Mesa (' + SIM_TABLE_LABEL + ')';
+        if (tableConfirm) tableConfirm.classList.remove('hidden');
+        if (dtField) dtField.classList.add('hidden');
+        if (guestsField) guestsField.classList.add('hidden');
+        if (locField) locField.classList.add('hidden');
+        if (phoneInput) phoneInput.placeholder = 'WhatsApp (opcional na mesa)';
+        try {
+          const savedName = sessionStorage.getItem('SIM_TABLE_CUSTOMER_NAME');
+          if (savedName && nameInput && !nameInput.value.trim()) nameInput.value = savedName;
+        } catch (e) {}
+      } else {
+        if (titleEl) titleEl.innerHTML = '<i class="fa-solid fa-calendar-check text-amber-500"></i> Proposta para Buffet & Evento';
+        if (tableConfirm) tableConfirm.classList.add('hidden');
+        if (dtField) dtField.classList.remove('hidden');
+        if (guestsField) guestsField.classList.remove('hidden');
+        if (locField) locField.classList.remove('hidden');
+        if (phoneInput) phoneInput.placeholder = 'WhatsApp com DDD *';
+        setupStrictDateBlock('sim-quote-date');
+        const dateInput = document.getElementById('sim-quote-date');
+        if (dateInput) {
+          const today = getTodayDateString();
+          dateInput.min = today;
+          if (dateInput.value && dateInput.value < today) {
+            dateInput.value = '';
+          }
+        }
+        setupCepAutocomplete('sim-quote-cep', 'sim-quote-location', 'sim-cep-status');
+      }
 
       const chosenIds = Object.keys(eventSelectedMap);
       const box = document.getElementById('sim-quote-chosen-box');
@@ -2202,6 +2363,36 @@
     function submitSimQuoteWhatsapp() {
       const name = document.getElementById('sim-quote-name').value.trim();
       const phone = document.getElementById('sim-quote-phone').value.trim();
+      const chosenIds = Object.keys(eventSelectedMap);
+
+      if (simTableMode) {
+        if (!name) { alert('Informe seu nome.'); return; }
+        if (chosenIds.length === 0) { alert('Escolha pelo menos um prato/serviço antes de enviar.'); return; }
+        try { sessionStorage.setItem('SIM_TABLE_CUSTOMER_NAME', name); } catch (e) {}
+
+        let text = `*NOVO PEDIDO NA MESA - ${eventStore.name}*\n\n`;
+        text += `*🪑 MESA:* ${SIM_TABLE_LABEL}\n`;
+        text += `*Tipo:* 🪑 Pedido na Mesa (QR Code)\n`;
+        text += `*Local:* ${SIM_TABLE_LABEL} (Consumo no Restaurante)\n`;
+        text += `*Cliente:* ${name}\n`;
+        if (phone) text += `*WhatsApp:* ${phone}\n`;
+
+        let totalVal = 0;
+        text += `\n*Pratos e Serviços Escolhidos:*\n`;
+        chosenIds.forEach(id => {
+          const item = eventItems.find(x => String(x.id) === String(id));
+          if (item) {
+            totalVal += Number(item.price || 0);
+            text += `• ${item.name} - R$ ${Number(item.price).toFixed(2).replace('.', ',')}\n`;
+          }
+        });
+        text += `\n*Total dos Pratos:* R$ ${totalVal.toFixed(2).replace('.', ',')}\n`;
+
+        window.open(`https://wa.me/${waNumber(eventStore.whatsapp)}?text=${encodeURIComponent(text)}`, '_blank');
+        closeSimQuoteModal();
+        return;
+      }
+
       const date = document.getElementById('sim-quote-date').value;
       const time = document.getElementById('sim-quote-time').value;
       const guests = document.getElementById('sim-quote-guests').value;
@@ -2226,7 +2417,6 @@
       if (guests) text += `*Nº de Convidados:* ${guests}\n`;
       if (location) text += `*Local/Cidade:* ${location}${cep ? ` (CEP: ${cep})` : ''}\n`;
 
-      const chosenIds = Object.keys(eventSelectedMap);
       if (chosenIds.length > 0) {
         let totalVal = 0;
         text += `\n*Pratos e Serviços Escolhidos:*\n`;
@@ -2480,6 +2670,7 @@
   <meta name="color-scheme" content="light dark">
   <title>${esc(storeData.name)} - Buffet & Eventos</title>
   <script src="https://cdn.tailwindcss.com"><\/script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"><\/script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <script id="CARDAPIO_DATA_STORE" type="application/json">${dataStorePayload}<\/script>
   <style>
@@ -2488,6 +2679,8 @@
     #category-tabs, .no-scrollbar { -ms-overflow-style: none !important; scrollbar-width: none !important; }
     .insta-badge { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 11px; padding: 4px 12px; border-radius: 9999px; text-decoration: none; color: #fb7185; background-color: rgba(244, 63, 94, 0.12); border: 1px solid rgba(244, 63, 94, 0.3); }
     .app-footer { padding: 24px 16px; text-align: center; border-top: 1px solid #3c2f29; margin-top: 24px; }
+    .table-qr-banner { background-color: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.45); color: #fbbf24; }
+    .table-qr-card { background-color: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.4); color: #34d399; }
 
     #open-status-badge .os-dot { display: inline-block; width: 8px; height: 8px; border-radius: 9999px; background-color: #22c55e; }
     #open-status-badge .os-txt { color: #4ade80; font-weight: 900; }
@@ -2497,6 +2690,8 @@
     @media (prefers-color-scheme: light) {
       #open-status-badge .os-txt { color: #15803d !important; }
       #open-status-badge.is-closed .os-txt { color: #b91c1c !important; }
+      .table-qr-banner { background-color: #fef3c7 !important; border-color: #f59e0b !important; color: #92400e !important; }
+      .table-qr-card { background-color: #ecfdf5 !important; border-color: #10b981 !important; color: #065f46 !important; }
       body { background-color: #fdfaf7 !important; color: #292524 !important; }
       #main-app { background-color: #fdfaf7 !important; border-color: #e7e5e4 !important; }
       .bg-\\[\\#1c1613\\] { background-color: #ffffff !important; border-color: #e7e5e4 !important; }
@@ -2604,10 +2799,15 @@
       </p>
     </div>
 
+    <!-- BANNER MODO MESA QR CODE -->
+    <div id="table-mode-banner" class="hidden mx-4 mt-2 mb-1 p-2.5 rounded-2xl text-center text-xs font-black shadow table-qr-banner">
+      🪑 <span id="table-banner-label"></span> identificada — Faça seu pedido abaixo
+    </div>
+
     <nav id="category-tabs" class="flex gap-1 p-2.5 overflow-x-auto no-scrollbar"></nav>
     <main id="catalog-list" class="p-3 flex-1 space-y-2.5"></main>
 
-    <div class="px-3 pb-1">
+    <div id="event-logistics-section" class="px-3 pb-1">
       <section class="bg-[#201a17] border border-[#3c2f29] text-[#e7e5e4] rounded-2xl p-3.5 text-xs space-y-1.5 shadow">
         <div class="text-[#f59e0b] font-bold flex items-center gap-1.5 text-xs">
           <i class="fa-solid fa-truck-ramp-box"></i> <span>Logística & Deslocamento</span>
@@ -2640,7 +2840,7 @@
   <div id="event-quote-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-[#1c1613] border border-stone-800 w-full max-w-md rounded-2xl p-5 space-y-3.5 shadow-2xl my-auto">
       <div class="flex items-center justify-between pb-2 border-b border-stone-800">
-        <h3 class="font-bold text-white text-sm flex items-center gap-2">
+        <h3 id="ev-quote-modal-title" class="font-bold text-white text-sm flex items-center gap-2">
           <i class="fa-solid fa-calendar-check text-amber-500"></i> Proposta para Buffet & Evento
         </h3>
         <button type="button" onclick="closeEventQuoteModal()" class="text-stone-400 font-bold hover:text-white">✕</button>
@@ -2648,16 +2848,20 @@
 
       <div id="event-chosen-summary-box" class="bg-[#120f0e] border border-amber-500/30 p-2.5 rounded-xl space-y-1.5 text-[11px] max-h-36 overflow-y-auto"></div>
 
+      <div id="ev-table-confirm-box" class="hidden p-2.5 rounded-xl text-xs font-black text-center table-qr-card">
+        🪑 <span id="ev-table-confirm-label"></span> • ✓ Via QR Code • Sem taxa de deslocamento
+      </div>
+
       <div class="space-y-2.5">
         <div>
           <label class="block text-[11px] font-bold text-stone-300 mb-1">Seu Nome *</label>
           <input id="ev-quote-name" type="text" placeholder="Nome completo" class="w-full bg-[#120f0e] border border-stone-700 p-2.5 rounded-xl text-white text-xs outline-none focus:border-amber-500">
         </div>
         <div>
-          <label class="block text-[11px] font-bold text-stone-300 mb-1">WhatsApp com DDD *</label>
+          <label id="ev-field-phone-label" class="block text-[11px] font-bold text-stone-300 mb-1">WhatsApp com DDD *</label>
           <input id="ev-quote-phone" type="tel" placeholder="(11) 99999-9999" class="w-full bg-[#120f0e] border border-stone-700 p-2.5 rounded-xl text-white text-xs outline-none focus:border-amber-500">
         </div>
-        <div class="grid grid-cols-2 gap-2">
+        <div id="ev-field-datetime" class="grid grid-cols-2 gap-2">
           <div>
             <label class="block text-[11px] font-bold text-stone-300 mb-1">Data do Evento *</label>
             <input id="ev-quote-date" type="date" class="w-full bg-[#120f0e] border border-stone-700 p-2.5 rounded-xl text-white text-xs outline-none focus:border-amber-500">
@@ -2667,12 +2871,12 @@
             <input id="ev-quote-time" type="time" class="w-full bg-[#120f0e] border border-stone-700 p-2.5 rounded-xl text-white text-xs outline-none focus:border-amber-500">
           </div>
         </div>
-        <div>
+        <div id="ev-field-guests">
           <label class="block text-[11px] font-bold text-stone-300 mb-1">Nº Estimado de Convidados *</label>
           <input id="ev-quote-guests" type="number" min="1" placeholder="Ex: 50 pessoas" class="w-full bg-[#120f0e] border border-stone-700 p-2.5 rounded-xl text-white text-xs outline-none focus:border-amber-500">
         </div>
         
-        <div class="space-y-1 bg-[#181310] p-2.5 rounded-xl border border-stone-800">
+        <div id="ev-field-location" class="space-y-1 bg-[#181310] p-2.5 rounded-xl border border-stone-800">
           <label class="block text-[11px] font-bold text-stone-300 mb-1">Local / Cidade do Evento *</label>
           <div class="flex items-center gap-2 mb-1.5">
             <input id="ev-quote-cep" type="text" maxlength="9" placeholder="CEP (00000-000)" class="w-32 bg-[#120f0e] border border-stone-700 px-2.5 py-1.5 rounded-lg text-white text-xs outline-none font-mono focus:border-amber-500">
@@ -2681,7 +2885,7 @@
           <input id="ev-quote-location" type="text" placeholder="Endereço, chácara ou cidade..." class="w-full bg-[#120f0e] border border-stone-700 p-2.5 rounded-xl text-white text-xs outline-none focus:border-amber-500">
         </div>
 
-        <div class="bg-[#181310] p-2.5 rounded-xl border border-stone-800 space-y-1">
+        <div id="ev-field-desloc" class="bg-[#181310] p-2.5 rounded-xl border border-stone-800 space-y-1">
           <div class="text-[11px] font-bold text-amber-500 flex items-center gap-1.5">
             <i class="fa-solid fa-route"></i> Deslocamento até o Local do Evento
           </div>
@@ -2695,7 +2899,7 @@
       </div>
 
       <div class="pt-2 border-t border-stone-800">
-        <button type="button" onclick="submitEventQuoteWhatsapp()" class="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-black rounded-xl text-xs flex items-center justify-center gap-2 shadow-lg transition active:scale-95 cursor-pointer">
+        <button type="button" id="ev-quote-submit-btn" onclick="submitEventQuoteWhatsapp()" class="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-black rounded-xl text-xs flex items-center justify-center gap-2 shadow-lg transition active:scale-95 cursor-pointer">
           <i class="fa-brands fa-whatsapp text-sm"></i> Enviar Proposta no WhatsApp
         </button>
       </div>
@@ -2844,6 +3048,36 @@
               </button>
             </div>
           </form>
+
+          <div class="pt-4 border-t border-stone-800 space-y-3 text-xs">
+            <div>
+              <h3 class="text-xs font-black text-white flex items-center gap-1.5"><span>📷</span> Gerador de QR Code de Mesa</h3>
+              <p class="text-[11px] text-stone-400">Informe a mesa e o link HTTPS do cardápio para gerar e baixar o arquivo SVG vetorial do QR Code.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block font-bold text-stone-400 mb-1">Número / Nome da Mesa</label>
+                <input id="owner-qr-table-input" type="text" value="05" placeholder="Ex: 05, VIP1" oninput="updateOwnerQrPreview()" class="w-full bg-[#120f0e] border border-stone-700 p-2.5 rounded-xl text-white outline-none">
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block font-bold text-stone-400 mb-1">URL HTTPS do Cardápio</label>
+                <input id="owner-qr-url-input" type="url" placeholder="https://meucardapio.pages.dev/" oninput="updateOwnerQrPreview()" class="w-full bg-[#120f0e] border border-stone-700 p-2.5 rounded-xl text-white outline-none font-mono">
+              </div>
+            </div>
+            <div class="bg-[#120f0e] border border-stone-800 rounded-2xl p-3 flex flex-col sm:flex-row items-center gap-4">
+              <div class="bg-white p-2 rounded-xl shrink-0">
+                <div id="owner-qr-svg-preview" class="w-[150px] min-h-[170px] flex items-center justify-center"></div>
+              </div>
+              <div class="flex-1 min-w-0 space-y-2 text-center sm:text-left">
+                <div class="text-[11px] font-bold text-stone-300">Link gerado para a mesa:</div>
+                <div id="owner-qr-link-preview" class="text-[11px] font-mono text-amber-400 break-all select-all bg-[#181310] p-2 rounded-lg border border-stone-800">-</div>
+                <div class="flex flex-wrap gap-2 justify-center sm:justify-start pt-1">
+                  <button type="button" onclick="downloadOwnerTableQr()" class="px-4 py-2 bg-amber-600 hover:bg-amber-500 text-white font-black rounded-xl text-xs shadow cursor-pointer">📥 Baixar QR Code (SVG)</button>
+                  <button type="button" onclick="copyOwnerTableQrLink()" class="px-3.5 py-2 bg-stone-800 hover:bg-stone-700 text-stone-200 font-bold rounded-xl text-xs cursor-pointer">📋 Copiar Link</button>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
         <div id="tab-ev-pane-whatsapp" class="hidden space-y-4">
@@ -2872,6 +3106,8 @@
     let selectedCategory = 'all';
     let chosenEventItems = {};
     let clientClicks = 0;
+    let activeTableLabel = '';
+    let currentOwnerQrSvg = '';
 
     const savedCustomKey = 'BUFFET_CUSTOM_' + (store.name || 'STORE');
     const savedCustom = localStorage.getItem(savedCustomKey);
@@ -2891,6 +3127,67 @@
     store.baseCep = CEP_DELIVERY_CONFIG.baseCep;
     store.deliveryKmBase = CEP_DELIVERY_CONFIG.deliveryKmBase;
     store.deliveryExtraKmRate = CEP_DELIVERY_CONFIG.deliveryExtraKmRate;
+
+    function normalizeTableLabel(raw) {
+      const clean = String(raw || '').trim().replace(/\\s+/g, ' ');
+      if (!clean) return '';
+      if (/^mesa\\b/i.test(clean)) {
+        const rest = clean.replace(/^mesa\\s*/i, '').trim();
+        return rest ? ('Mesa ' + rest) : 'Mesa';
+      }
+      return 'Mesa ' + clean;
+    }
+
+    function detectTableFromUrl() {
+      try {
+        const findParam = function (params) {
+          const keys = ['mesa', 'table', 'm'];
+          for (let i = 0; i < keys.length; i++) {
+            const val = params.get(keys[i]);
+            if (val && val.trim()) return val.trim();
+          }
+          let found = '';
+          params.forEach(function (val, k) {
+            if (!found && keys.indexOf(String(k || '').toLowerCase()) !== -1 && val && val.trim()) {
+              found = val.trim();
+            }
+          });
+          return found;
+        };
+
+        const searchVal = findParam(new URLSearchParams(window.location.search || ''));
+        if (searchVal) return normalizeTableLabel(searchVal);
+
+        const rawHash = String(window.location.hash || '').replace(/^#/, '').trim();
+        if (rawHash) {
+          const qIdx = rawHash.indexOf('?');
+          const hashQuery = qIdx !== -1 ? rawHash.slice(qIdx + 1) : rawHash.replace(/^\\//, '');
+          if (hashQuery.indexOf('=') !== -1) {
+            const hashVal = findParam(new URLSearchParams(hashQuery));
+            if (hashVal) return normalizeTableLabel(hashVal);
+          }
+        }
+      } catch (e) {}
+      return '';
+    }
+
+    function applyTableModeUI() {
+      const banner = document.getElementById('table-mode-banner');
+      const bannerLbl = document.getElementById('table-banner-label');
+      const logSec = document.getElementById('event-logistics-section');
+      const btn = document.getElementById('event-quote-open-btn');
+
+      if (activeTableLabel) {
+        if (bannerLbl) bannerLbl.textContent = activeTableLabel;
+        if (banner) banner.classList.remove('hidden');
+        if (logSec) logSec.classList.add('hidden');
+        if (btn) btn.innerHTML = '<i class="fa-solid fa-utensils text-sm"></i> Enviar Pedido (' + activeTableLabel + ')';
+      } else {
+        if (banner) banner.classList.add('hidden');
+        if (logSec) logSec.classList.remove('hidden');
+        if (btn) btn.innerHTML = '<i class="fa-solid fa-calendar-check text-sm"></i> Solicitar Orçamento / Agendamento';
+      }
+    }
 
     function saveBuffetCustomState() {
       try {
@@ -3069,6 +3366,7 @@
 
     function atualizarTaxaDeslocamentoEvento() {
       var seq = ++_deslocSeq;
+      if (activeTableLabel) return;
       var cepEl = document.getElementById('ev-quote-cep');
       var cepCliente = soDigitosCep(cepEl && cepEl.value ? cepEl.value : '');
       var cepBase = soDigitosCep(store.baseCep);
@@ -3109,7 +3407,7 @@
 
     function toggleChoice(id) {
       const it = items.find(x => String(x.id) === String(id));
-      const isOutOfStock = it && it.stock !== undefined && it.stock !== null && Number(it.stock) <= 0;
+      const isOutOfStock = STOCK_MODULE_UNLOCKED && it && it.stock !== undefined && it.stock !== null && Number(it.stock) <= 0;
       if (isOutOfStock && !chosenEventItems[id]) {
         alert('Este item está esgotado no momento.');
         return;
@@ -3132,7 +3430,7 @@
       const listContainer = document.getElementById('catalog-list');
       const filtered = items.filter(x => selectedCategory === 'all' || x.category === selectedCategory);
       listContainer.innerHTML = filtered.map(it => {
-        const isOutOfStock = it.stock !== undefined && it.stock !== null && Number(it.stock) <= 0;
+        const isOutOfStock = STOCK_MODULE_UNLOCKED && it.stock !== undefined && it.stock !== null && Number(it.stock) <= 0;
         if (isOutOfStock && chosenEventItems[it.id]) delete chosenEventItems[it.id];
         const isChosen = !isOutOfStock && !!chosenEventItems[it.id];
         return \`
@@ -3194,8 +3492,6 @@
       var mData = String(msg).match(/\\b(\\d{2})\\/(\\d{2})\\/(\\d{4})\\b/);
       if (mData) res.data = mData[3] + '-' + mData[2] + '-' + mData[1];
       var mHora = String(msg).match(/\\b(\\d{1,2}):(\\d{2})\\b/);
-      if (mHora) res.hora = ('0' + mHora[1]).slice(-2) + ':' + mHora[2];
-	  var mHora = String(msg).match(/\\b(\\d{1,2}):(\\d{2})\\b/);
       if (mHora) res.hora = ('0' + mHora[1]).slice(-2) + ':' + mHora[2];
       var mConv = texto.match(/(\\d+)\\s*(?:convidados|pessoas|participantes)/) || texto.match(/(?:convidados|pessoas)\\D{0,12}(\\d+)/);
       if (mConv) res.convidados = parseInt(mConv[1], 10);
@@ -3261,24 +3557,65 @@
       var faltas = [];
       if (!d.nome) faltas.push('nome');
       if (!d.telefone) faltas.push('WhatsApp');
-      if (!d.data) faltas.push('data');
-      if (!d.convidados) faltas.push('convidados');
-      if (!d.local) faltas.push('local');
+      if (!activeTableLabel) {
+        if (!d.data) faltas.push('data');
+        if (!d.convidados) faltas.push('convidados');
+        if (!d.local) faltas.push('local');
+      }
       if (!d.itens.length) faltas.push('pratos');
-      if (faltas.length) alert('Não identifiquei na mensagem: ' + faltas.join(', ') + '. Confira e complete a proposta antes de enviar.');
+      if (faltas.length) alert('Não identifiquei na mensagem: ' + faltas.join(', ') + '. Confira e complete antes de enviar.');
     }
 
     function openEventQuoteModal() {
       if (orderBlockedGuard()) return;
-      attachClientDateBlock();
-      setupClientCep();
-      atualizarTaxaDeslocamentoEvento();
-      const dInput = document.getElementById('ev-quote-date');
-      if (dInput) {
-        const today = getClientToday();
-        dInput.min = today;
-        if (dInput.value && dInput.value < today) {
-          dInput.value = '';
+
+      const titleEl = document.getElementById('ev-quote-modal-title');
+      const tableBox = document.getElementById('ev-table-confirm-box');
+      const tableLbl = document.getElementById('ev-table-confirm-label');
+      const fDatetime = document.getElementById('ev-field-datetime');
+      const fGuests = document.getElementById('ev-field-guests');
+      const fLoc = document.getElementById('ev-field-location');
+      const fDesloc = document.getElementById('ev-field-desloc');
+      const phoneLbl = document.getElementById('ev-field-phone-label');
+      const phoneIn = document.getElementById('ev-quote-phone');
+      const nameIn = document.getElementById('ev-quote-name');
+      const submitBtn = document.getElementById('ev-quote-submit-btn');
+
+      if (activeTableLabel) {
+        if (titleEl) titleEl.innerHTML = '<i class="fa-solid fa-utensils text-amber-500"></i> Pedido na Mesa (' + activeTableLabel + ')';
+        if (tableLbl) tableLbl.textContent = activeTableLabel;
+        if (tableBox) tableBox.classList.remove('hidden');
+        if (fDatetime) fDatetime.classList.add('hidden');
+        if (fGuests) fGuests.classList.add('hidden');
+        if (fLoc) fLoc.classList.add('hidden');
+        if (fDesloc) fDesloc.classList.add('hidden');
+        if (phoneLbl) phoneLbl.textContent = 'WhatsApp (opcional na mesa)';
+        if (phoneIn) phoneIn.placeholder = 'WhatsApp (opcional)';
+        if (submitBtn) submitBtn.innerHTML = '<i class="fa-brands fa-whatsapp text-sm"></i> Enviar Pedido no WhatsApp';
+        try {
+          const savedName = sessionStorage.getItem('TABLE_CUSTOMER_NAME_' + (store.name || 'STORE'));
+          if (savedName && nameIn && !nameIn.value.trim()) nameIn.value = savedName;
+        } catch (e) {}
+      } else {
+        if (titleEl) titleEl.innerHTML = '<i class="fa-solid fa-calendar-check text-amber-500"></i> Proposta para Buffet & Evento';
+        if (tableBox) tableBox.classList.add('hidden');
+        if (fDatetime) fDatetime.classList.remove('hidden');
+        if (fGuests) fGuests.classList.remove('hidden');
+        if (fLoc) fLoc.classList.remove('hidden');
+        if (fDesloc) fDesloc.classList.remove('hidden');
+        if (phoneLbl) phoneLbl.textContent = 'WhatsApp com DDD *';
+        if (phoneIn) phoneIn.placeholder = '(11) 99999-9999';
+        if (submitBtn) submitBtn.innerHTML = '<i class="fa-brands fa-whatsapp text-sm"></i> Enviar Proposta no WhatsApp';
+        attachClientDateBlock();
+        setupClientCep();
+        atualizarTaxaDeslocamentoEvento();
+        const dInput = document.getElementById('ev-quote-date');
+        if (dInput) {
+          const today = getClientToday();
+          dInput.min = today;
+          if (dInput.value && dInput.value < today) {
+            dInput.value = '';
+          }
         }
       }
 
@@ -3331,17 +3668,18 @@
     let _eventStockSyncTimer = null;
     let _eventLastStockChangeAt = 0;
     function scheduleEventStockSync(motivo) {
-      _eventLastStockChangeAt = Date.now();
+      if (STOCK_MODULE_UNLOCKED) _eventLastStockChangeAt = Date.now();
       clearTimeout(_eventStockSyncTimer);
       _eventStockSyncTimer = setTimeout(function () {
         _eventStockSyncTimer = null;
         saveBuffetCustomState();
-        sendStockToSheet(motivo || 'Atualização em tempo real');
+        if (STOCK_MODULE_UNLOCKED) sendStockToSheet(motivo || 'Atualização em tempo real');
       }, 500);
     }
 
     const SHEET_ESTOQUE_HEADERS = ['Data/Hora', 'Estabelecimento', 'Item', 'Estoque Restante', 'Motivo', 'Sinalizador', 'Categoria', 'Preço'];
     function sendStockToSheet(motivo) {
+      if (!STOCK_MODULE_UNLOCKED) return;
       try {
         var d = new Date();
         var pad = function (n) { return String(n).padStart(2, '0'); };
@@ -3390,6 +3728,7 @@
       return String(s || '').toLocaleLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]/g, '');
     }
     function pullStockFromSheet() {
+      if (!STOCK_MODULE_UNLOCKED) return;
       try {
         if (_eventStockSyncTimer || Date.now() - _eventLastStockChangeAt < 8000) return;
         loadStockMapFromSheet(store.name || '')
@@ -3429,15 +3768,92 @@
           .catch(function (e) { console.error('Falha ao ler estoque do evento na planilha:', e); });
       } catch (e) {}
     }
-    setTimeout(pullStockFromSheet, 1500);
-    setInterval(function () { if (!document.hidden) pullStockFromSheet(); }, 3000);
-    window.addEventListener('focus', pullStockFromSheet);
-    document.addEventListener('visibilitychange', function () { if (!document.hidden) pullStockFromSheet(); });
+    if (STOCK_MODULE_UNLOCKED) {
+      setTimeout(pullStockFromSheet, 1500);
+      setInterval(function () { if (!document.hidden) pullStockFromSheet(); }, 3000);
+      window.addEventListener('focus', pullStockFromSheet);
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) pullStockFromSheet(); });
+    }
 
     function submitEventQuoteWhatsapp() {
       if (orderBlockedGuard()) return;
       const name = (document.getElementById('ev-quote-name')?.value || '').trim();
       const phone = (document.getElementById('ev-quote-phone')?.value || '').trim();
+      const chosenIds = Object.keys(chosenEventItems);
+
+      if (activeTableLabel) {
+        if (!name) { alert('Por favor, informe seu nome.'); return; }
+        if (chosenIds.length === 0) { alert('Escolha pelo menos um prato/serviço antes de enviar.'); return; }
+        try { sessionStorage.setItem('TABLE_CUSTOMER_NAME_' + (store.name || 'STORE'), name); } catch (e) {}
+
+        let text = '*NOVO PEDIDO NA MESA - ' + store.name + '*\\n\\n';
+        text += '*🪑 MESA:* ' + activeTableLabel + '\\n';
+        text += '*Tipo:* 🪑 Pedido na Mesa (QR Code)\\n';
+        text += '*Local:* ' + activeTableLabel + ' (Consumo no Restaurante)\\n';
+        text += '*Cliente:* ' + name + '\\n';
+        if (phone) text += '*WhatsApp:* ' + phone + '\\n';
+
+        let totalVal = 0;
+        const chosenNames = [];
+        text += '\\n*Pratos e Serviços Escolhidos:*\\n';
+        chosenIds.forEach(id => {
+          const item = items.find(x => String(x.id) === String(id));
+          if (item) {
+            totalVal += Number(item.price || 0);
+            chosenNames.push(item.name);
+            text += '• ' + item.name + ' - R$ ' + Number(item.price).toFixed(2).replace('.', ',') + '\\n';
+            if (STOCK_MODULE_UNLOCKED && item.stock != null) {
+              item.stock = Math.max(0, Number(item.stock) - 1);
+            }
+          }
+        });
+        text += '\\n*Total dos Pratos:* R$ ' + totalVal.toFixed(2).replace('.', ',') + '\\n';
+
+        const now = new Date();
+        const pad = n => String(n).padStart(2, '0');
+        const horaAtual = pad(now.getHours()) + ':' + pad(now.getMinutes());
+        if (SALES_MODULE_UNLOCKED) {
+          const quotesList = JSON.parse(localStorage.getItem('BUFFET_QUOTES_' + (store.name || 'STORE')) || '[]');
+          quotesList.unshift({
+            id: String(Date.now()),
+            name: name,
+            phone: phone || 'Na mesa',
+            date: 'Na Mesa (' + activeTableLabel + ')',
+            guests: activeTableLabel,
+            location: activeTableLabel + ' (Consumo no Restaurante)',
+            itemsSummary: chosenNames.join(', '),
+            totalVal: totalVal,
+            timestamp: now.toLocaleDateString('pt-BR') + ' ' + now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+          });
+          localStorage.setItem('BUFFET_QUOTES_' + (store.name || 'STORE'), JSON.stringify(quotesList));
+        }
+        if (STOCK_MODULE_UNLOCKED) _eventLastStockChangeAt = Date.now();
+        saveBuffetCustomState();
+
+        const evLinhas = [];
+        const evLocal = activeTableLabel + ' (Consumo no Restaurante)';
+        chosenIds.forEach(id => {
+          const item = items.find(x => String(x.id) === String(id));
+          if (item) {
+            evLinhas.push([
+              name, phone || 'Na mesa', 'Pedido na Mesa',
+              horaAtual, activeTableLabel, evLocal,
+              item.name,
+              'R$ ' + Number(item.price || 0).toFixed(2).replace('.', ','),
+              'R$ ' + totalVal.toFixed(2).replace('.', ',')
+            ]);
+          }
+        });
+        if (evLinhas.length) sendOrderToSheet(store.name, SHEET_HEADERS9, evLinhas);
+        if (STOCK_MODULE_UNLOCKED) sendStockToSheet('Baixa por Pedido (' + activeTableLabel + ')');
+
+        window.open('https://wa.me/' + waNumber(store.whatsapp) + '?text=' + encodeURIComponent(text), '_blank');
+        chosenEventItems = {};
+        renderCatalog();
+        closeEventQuoteModal();
+        return;
+      }
+
       const date = document.getElementById('ev-quote-date')?.value;
       const time = document.getElementById('ev-quote-time')?.value;
       const guests = document.getElementById('ev-quote-guests')?.value;
@@ -3465,33 +3881,37 @@
         text += '*Taxa de Deslocamento:* R$ ' + deslocamentoTaxaAtual.toFixed(2).replace('.', ',') + '\\n';
       }
 
-      const chosenIds = Object.keys(chosenEventItems);
       let totalVal = 0;
+      const chosenNames = [];
       if (chosenIds.length > 0) {
         text += \`\\n*Pratos e Serviços Escolhidos:*\\n\`;
         chosenIds.forEach(id => {
           const item = items.find(x => String(x.id) === String(id));
           if (item) {
             totalVal += Number(item.price || 0);
+            chosenNames.push(item.name);
             text += \`• \${item.name} - R$ \${Number(item.price).toFixed(2).replace('.', ',')}\\n\`;
           }
         });
         text += \`\\n*Total dos Pratos:* R$ \${totalVal.toFixed(2).replace('.', ',')}\\n\`;
       }
 
-      const quotesList = JSON.parse(localStorage.getItem('BUFFET_QUOTES_' + (store.name || 'STORE')) || '[]');
-      const now = new Date();
-      quotesList.unshift({
-        id: String(Date.now()),
-        name: name,
-        phone: phone,
-        date: \`\${d}/\${m}/\${y}\`,
-        guests: guests,
-        location: location,
-        totalVal: totalVal,
-        timestamp: \`\${now.toLocaleDateString('pt-BR')} \${now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}\`
-      });
-      localStorage.setItem('BUFFET_QUOTES_' + (store.name || 'STORE'), JSON.stringify(quotesList));
+      if (SALES_MODULE_UNLOCKED) {
+        const quotesList = JSON.parse(localStorage.getItem('BUFFET_QUOTES_' + (store.name || 'STORE')) || '[]');
+        const now = new Date();
+        quotesList.unshift({
+          id: String(Date.now()),
+          name: name,
+          phone: phone,
+          date: \`\${d}/\${m}/\${y}\`,
+          guests: guests,
+          location: location,
+          itemsSummary: chosenNames.join(', '),
+          totalVal: totalVal,
+          timestamp: \`\${now.toLocaleDateString('pt-BR')} \${now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}\`
+        });
+        localStorage.setItem('BUFFET_QUOTES_' + (store.name || 'STORE'), JSON.stringify(quotesList));
+      }
 
       const evLinhas = [];
       const evData = d + '/' + m + '/' + y;
@@ -3545,8 +3965,13 @@
 
     function openClientAdminPanel() {
       renderOwnerMenuEditorTable();
-      renderOwnerStockTable();
-      renderOwnerQuotesList();
+      if (STOCK_MODULE_UNLOCKED) renderOwnerStockTable();
+      else { const stC = document.getElementById('owner-ev-table-container'); if (stC) stC.innerHTML = ''; }
+      if (SALES_MODULE_UNLOCKED) renderOwnerQuotesList();
+      else {
+        const slC = document.getElementById('owner-ev-quotes-container'); if (slC) slC.innerHTML = '';
+        const slB = document.getElementById('owner-ev-total-sales-badge'); if (slB) slB.textContent = 'R$ 0,00';
+      }
       populateOwnerStoreConfig();
 
       const isStockUnlocked = STOCK_MODULE_UNLOCKED;
@@ -3578,6 +4003,7 @@
             : 'px-3.5 py-2 rounded-xl text-xs font-bold text-stone-400 hover:text-white';
         }
       });
+      if (tab === 'config') updateOwnerQrPreview();
     }
 
     function renderOwnerMenuEditorTable() {
@@ -3629,6 +4055,7 @@
 
     function renderOwnerStockTable() {
       const container = document.getElementById('owner-ev-table-container');
+      if (!STOCK_MODULE_UNLOCKED) { container.innerHTML = ''; return; }
       container.innerHTML = \`
         <table class="w-full text-left text-xs min-w-[500px] border-collapse bg-[#120f0e] rounded-xl overflow-hidden border border-stone-800">
           <thead class="bg-[#181310] text-stone-400 border-b border-stone-800 uppercase text-[10px] font-black">
@@ -3661,20 +4088,25 @@
         const stockEl = document.getElementById('owner-it-stock-' + idx);
         if (nameEl) it.name = nameEl.value.trim();
         if (priceEl) it.price = parseFloat(priceEl.value) || 0;
-        if (stockEl) it.stock = parseInt(stockEl.value, 10) || 0;
+        if (STOCK_MODULE_UNLOCKED && stockEl) it.stock = parseInt(stockEl.value, 10) || 0;
       });
 
-      _eventLastStockChangeAt = Date.now();
+      if (STOCK_MODULE_UNLOCKED) _eventLastStockChangeAt = Date.now();
       saveBuffetCustomState();
-      sendStockToSheet('Edição do Proprietário');
+      if (STOCK_MODULE_UNLOCKED) sendStockToSheet('Edição do Proprietário');
       renderCatalog();
       renderOwnerMenuEditorTable();
-      renderOwnerStockTable();
+      if (STOCK_MODULE_UNLOCKED) renderOwnerStockTable();
       alert('✅ Cardápio atualizado! Nomes e preços foram salvos com sucesso.');
     }
 
     function renderOwnerQuotesList() {
       const container = document.getElementById('owner-ev-quotes-container');
+      if (!SALES_MODULE_UNLOCKED) {
+        container.innerHTML = '';
+        document.getElementById('owner-ev-total-sales-badge').textContent = 'R$ 0,00';
+        return;
+      }
       const list = JSON.parse(localStorage.getItem('BUFFET_QUOTES_' + (store.name || 'STORE')) || '[]');
       let sum = 0;
       list.forEach(q => sum += Number(q.totalVal || 0));
@@ -3688,8 +4120,9 @@
         <div class="bg-[#120f0e] border border-stone-800 p-3 rounded-xl flex justify-between items-center text-xs">
           <div>
             <h4 class="font-bold text-white">\${q.name} <span class="text-stone-400 font-normal">(\${q.phone})</span></h4>
+            \${q.itemsSummary ? \`<p class="text-[11px] text-stone-300 mt-0.5">\${q.itemsSummary}</p>\` : ''}
             <div class="text-[11px] text-stone-400 mt-0.5">
-              <span>📅 Data: \${q.date}</span> | <span>👥 Convidados: \${q.guests || '-'}</span> | <span>📍 \${q.location || '-'}</span>
+              <span>📅 \${q.date}</span> | <span>👥 \${q.guests || '-'}</span> | <span>📍 \${q.location || '-'}</span>
             </div>
             \${q.totalVal ? \`<span class="text-amber-500 font-bold text-[11px]">Total Pratos: R$ \${Number(q.totalVal).toFixed(2).replace('.', ',')}</span>\` : ''}
           </div>
@@ -3699,6 +4132,7 @@
     }
 
     function clearOwnerHistory() {
+      if (!SALES_MODULE_UNLOCKED) return;
       if (!confirm('Deseja limpar todo o histórico de vendas/propostas?')) return;
       localStorage.removeItem('BUFFET_QUOTES_' + (store.name || 'STORE'));
       renderOwnerQuotesList();
@@ -3710,6 +4144,137 @@
       document.getElementById('owner-cfg-fee').value = store.deliveryFee ?? 50;
       document.getElementById('owner-cfg-km-rate').value = store.deliveryExtraKmRate ?? 3.5;
       document.getElementById('owner-cfg-address').value = store.pickupAddress || '';
+      const qrUrlEl = document.getElementById('owner-qr-url-input');
+      if (qrUrlEl && !qrUrlEl.value.trim()) {
+        qrUrlEl.value = getCleanMenuBaseUrl();
+      }
+      updateOwnerQrPreview();
+    }
+
+    function getCleanMenuBaseUrl() {
+      if (window.location.protocol === 'https:' || window.location.protocol === 'http:') {
+        return window.location.origin + window.location.pathname;
+      }
+      return 'https://meusite.pages.dev/';
+    }
+
+    function getOwnerTableQrUrl() {
+      const rawTable = (document.getElementById('owner-qr-table-input')?.value || '').trim() || '01';
+      const cleanParam = rawTable.replace(/^mesa\\s*/i, '').trim() || rawTable;
+      const baseInput = (document.getElementById('owner-qr-url-input')?.value || '').trim() || getCleanMenuBaseUrl();
+      const label = normalizeTableLabel(rawTable) || ('Mesa ' + cleanParam);
+      try {
+        const u = new URL(baseInput);
+        u.searchParams.delete('mesa');
+        u.searchParams.delete('table');
+        u.searchParams.delete('m');
+        u.searchParams.set('mesa', cleanParam);
+        return { url: u.toString(), label: label, code: cleanParam };
+      } catch (e) {
+        const cleanBase = baseInput.split('#')[0];
+        const sep = cleanBase.indexOf('?') === -1 ? '?' : '&';
+        return { url: cleanBase + sep + 'mesa=' + encodeURIComponent(cleanParam), label: label, code: cleanParam };
+      }
+    }
+
+    function escSvgText(v) {
+      return String(v == null ? '' : v)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function buildOwnerQrSvgMarkup(url, label) {
+      if (typeof qrcode !== 'function') return '';
+      try {
+        const qr = qrcode(0, 'M');
+        qr.addData(url);
+        qr.make();
+        const count = qr.getModuleCount();
+        const mod = 10;
+        const pad = 24;
+        const qrSize = count * mod;
+        const w = qrSize + pad * 2;
+        const h = qrSize + pad + 64;
+        let pathData = '';
+        for (let r = 0; r < count; r++) {
+          for (let c = 0; c < count; c++) {
+            if (qr.isDark(r, c)) {
+              const x = pad + c * mod;
+              const y = pad + r * mod;
+              pathData += 'M' + x + ' ' + y + 'h' + mod + 'v' + mod + 'h-' + mod + 'z';
+            }
+          }
+        }
+        const safeLabel = escSvgText(label);
+        const safeStore = escSvgText(String(store.name || '').slice(0, 30).toUpperCase());
+        return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" role="img" aria-label="' + safeLabel + '">' +
+          '<rect width="' + w + '" height="' + h + '" rx="14" fill="#ffffff"/>' +
+          '<path d="' + pathData + '" fill="#0f172a" shape-rendering="crispEdges"/>' +
+          '<text x="' + (w / 2) + '" y="' + (pad + qrSize + 32) + '" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="800" fill="#0f172a">' + safeLabel + '</text>' +
+          '<text x="' + (w / 2) + '" y="' + (pad + qrSize + 52) + '" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="700" fill="#64748b">' + safeStore + '</text>' +
+          '</svg>';
+      } catch (err) {
+        return '';
+      }
+    }
+
+    function updateOwnerQrPreview() {
+      const info = getOwnerTableQrUrl();
+      const linkEl = document.getElementById('owner-qr-link-preview');
+      if (linkEl) linkEl.textContent = info.url;
+      const previewEl = document.getElementById('owner-qr-svg-preview');
+      currentOwnerQrSvg = buildOwnerQrSvgMarkup(info.url, info.label);
+      if (!previewEl) return;
+      if (currentOwnerQrSvg) {
+        previewEl.innerHTML = currentOwnerQrSvg;
+        const svgEl = previewEl.querySelector('svg');
+        if (svgEl) {
+          svgEl.style.width = '100%';
+          svgEl.style.height = 'auto';
+          svgEl.style.display = 'block';
+        }
+      } else {
+        previewEl.innerHTML = '<img src="https://api.qrserver.com/v1/create-qr-code/?format=svg&size=260x260&data=' + encodeURIComponent(info.url) + '" alt="' + escSvgText(info.label) + '" class="w-full h-auto block">';
+      }
+    }
+
+    function downloadOwnerTableQr() {
+      const info = getOwnerTableQrUrl();
+      if (!currentOwnerQrSvg) currentOwnerQrSvg = buildOwnerQrSvgMarkup(info.url, info.label);
+      const fileName = 'qrcode-' + info.label.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.svg';
+      if (currentOwnerQrSvg) {
+        const blob = new Blob([currentOwnerQrSvg], { type: 'image/svg+xml;charset=utf-8' });
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = fileName;
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(blobUrl); }, 1000);
+        return;
+      }
+      const fallbackUrl = 'https://api.qrserver.com/v1/create-qr-code/?format=svg&size=500x500&data=' + encodeURIComponent(info.url);
+      fetch(fallbackUrl)
+        .then(function (r) { return r.blob(); })
+        .then(function (blob) {
+          const blobUrl = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = blobUrl;
+          a.download = fileName;
+          a.click();
+          setTimeout(function () { URL.revokeObjectURL(blobUrl); }, 1000);
+        })
+        .catch(function () { window.open(fallbackUrl, '_blank'); });
+    }
+
+    function copyOwnerTableQrLink() {
+      const info = getOwnerTableQrUrl();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(info.url).then(() => alert('Link copiado: ' + info.url)).catch(() => prompt('Copie o link:', info.url));
+      } else {
+        prompt('Copie o link:', info.url);
+      }
     }
 
     function saveOwnerStoreConfig(e) {
@@ -3777,6 +4342,8 @@
 
     function init() {
       if (checkExpiration()) return;
+      activeTableLabel = detectTableFromUrl();
+      applyTableModeUI();
       attachClientDateBlock();
       setupClientCep();
       renderCategories();
@@ -3799,6 +4366,7 @@
   <meta name="color-scheme" content="light dark">
   <title>${esc(storeData.name)}</title>
   <script src="https://cdn.tailwindcss.com"><\/script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"><\/script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <script id="CARDAPIO_DATA_STORE" type="application/json">${dataStorePayload}<\/script>
   <style>
@@ -3807,6 +4375,8 @@
     #category-tabs::-webkit-scrollbar, .no-scrollbar::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
     #category-tabs, .no-scrollbar { -ms-overflow-style: none !important; scrollbar-width: none !important; }
     .insta-badge { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 11px; padding: 4px 12px; border-radius: 9999px; text-decoration: none; color: #fb7185; background-color: rgba(244, 63, 94, 0.12); border: 1px solid rgba(244, 63, 94, 0.3); }
+    .table-qr-banner { background-color: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.45); color: #fbbf24; }
+    .table-qr-card { background-color: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.4); color: #34d399; }
 
     #open-status-badge .os-dot { display: inline-block; width: 8px; height: 8px; border-radius: 9999px; background-color: #22c55e; }
     #open-status-badge .os-txt { color: #4ade80; font-weight: 900; }
@@ -3816,6 +4386,8 @@
     @media (prefers-color-scheme: light) {
       #open-status-badge .os-txt { color: #15803d !important; }
       #open-status-badge.is-closed .os-txt { color: #b91c1c !important; }
+      .table-qr-banner { background-color: #fef3c7 !important; border-color: #f59e0b !important; color: #92400e !important; }
+      .table-qr-card { background-color: #ecfdf5 !important; border-color: #10b981 !important; color: #065f46 !important; }
       body { background-color: #f8fafc !important; color: #0f172a !important; }
       #main-app { background-color: #ffffff !important; border-color: #e2e8f0 !important; }
       .bg-\\[\\#0b1120\\] { background-color: #f8fafc !important; border-color: #e2e8f0 !important; color: #0f172a !important; }
@@ -3872,7 +4444,7 @@
       #checkout-modal > div { max-width: 560px; }
     }
     @media (min-width: 1024px) {
-      #main-app { max-width: 900px; }
+     #main-app { max-width: 900px; }
       div.fixed.bottom-0 { max-width: 900px; }
       #catalog-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
@@ -3898,7 +4470,7 @@
 
     <div class="mt-2 px-4 flex items-center justify-between text-xs text-slate-400 py-2 border-b border-[#1e293b]">
       <span>⏰ ${esc(storeData.deliveryTime || '35 - 50 min')}</span>
-      <span class="text-emerald-400 font-bold">🛵 Taxa: R$ ${Number(storeData.deliveryFee||0).toFixed(2).replace('.', ',')}</span>
+      <span id="header-fee-badge" class="text-emerald-400 font-bold">🛵 Taxa: R$ ${Number(storeData.deliveryFee||0).toFixed(2).replace('.', ',')}</span>
     </div>
 
     <div class="px-4 pt-2 flex items-center justify-center">
@@ -3913,6 +4485,11 @@
       <p style="color:#cbd5e1;font-size:11px;margin-top:4px;line-height:1.4;">
         Horário de atendimento: <span style="color:#ffffff;font-weight:700;">${esc(storeData.openingHours || '')}</span>
       </p>
+    </div>
+
+    <!-- BANNER MODO MESA QR CODE -->
+    <div id="table-mode-banner" class="hidden mx-4 mt-2 mb-1 p-2.5 rounded-2xl text-center text-xs font-black shadow table-qr-banner">
+      🪑 <span id="table-banner-label"></span> identificada — Faça seu pedido abaixo
     </div>
 
     <div class="p-4 pb-2">
@@ -3941,19 +4518,23 @@
   <div id="checkout-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-[#0f172a] border border-[#1e293b] w-full max-w-md rounded-2xl p-5 space-y-3.5 shadow-2xl my-auto">
       <div class="flex justify-between items-center pb-2 border-b border-[#1e293b]">
-        <h3 class="font-bold text-white text-sm flex items-center gap-1.5">
+        <h3 id="checkout-modal-title" class="font-bold text-white text-sm flex items-center gap-1.5">
           <span>🛒</span> Finalizar Pedido
         </h3>
         <button type="button" onclick="closeCheckoutModal()" class="text-slate-400 font-bold hover:text-white">✕</button>
       </div>
 
-      <div class="grid grid-cols-2 gap-2 p-1 bg-[#090d16] rounded-xl border border-[#1e293b]">
+      <div id="order-type-toggle-box" class="grid grid-cols-2 gap-2 p-1 bg-[#090d16] rounded-xl border border-[#1e293b]">
         <button type="button" id="btn-type-delivery" onclick="setOrderType('delivery')" class="py-2 text-xs font-black rounded-lg transition bg-red-600 text-white shadow">
           🛵 Entrega (Delivery)
         </button>
         <button type="button" id="btn-type-pickup" onclick="setOrderType('pickup')" class="py-2 text-xs font-bold rounded-lg transition text-slate-400 hover:text-white">
           🏪 Retirada no Local
         </button>
+      </div>
+
+      <div id="box-table-confirm" class="hidden p-2.5 rounded-xl text-xs font-black text-center table-qr-card">
+        🪑 <span id="box-table-confirm-label"></span> • ✓ Via QR Code • Taxa R$ 0,00
       </div>
 
       <div id="checkout-items-summary" class="bg-[#090d16] p-2.5 rounded-xl border border-[#1e293b] space-y-1 text-xs max-h-32 overflow-y-auto"></div>
@@ -4150,6 +4731,36 @@
               </button>
             </div>
           </form>
+
+          <div class="pt-4 border-t border-[#1e293b] space-y-3 text-xs">
+            <div>
+              <h3 class="text-xs font-black text-white flex items-center gap-1.5"><span>📷</span> Gerador de QR Code de Mesa</h3>
+              <p class="text-[11px] text-slate-400">Informe a mesa e o link HTTPS do cardápio para gerar e baixar o arquivo SVG vetorial do QR Code.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block font-bold text-slate-400 mb-1">Número / Nome da Mesa</label>
+                <input id="owner-qr-table-input" type="text" value="05" placeholder="Ex: 05, VIP1" oninput="updateOwnerQrPreview()" class="w-full bg-[#090d16] border border-[#1e293b] p-2.5 rounded-xl text-white outline-none">
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block font-bold text-slate-400 mb-1">URL HTTPS do Cardápio</label>
+                <input id="owner-qr-url-input" type="url" placeholder="https://meucardapio.pages.dev/" oninput="updateOwnerQrPreview()" class="w-full bg-[#090d16] border border-[#1e293b] p-2.5 rounded-xl text-white outline-none font-mono">
+              </div>
+            </div>
+            <div class="bg-[#090d16] border border-[#1e293b] rounded-2xl p-3 flex flex-col sm:flex-row items-center gap-4">
+              <div class="bg-white p-2 rounded-xl shrink-0">
+                <div id="owner-qr-svg-preview" class="w-[150px] min-h-[170px] flex items-center justify-center"></div>
+              </div>
+              <div class="flex-1 min-w-0 space-y-2 text-center sm:text-left">
+                <div class="text-[11px] font-bold text-slate-300">Link gerado para a mesa:</div>
+                <div id="owner-qr-link-preview" class="text-[11px] font-mono text-sky-400 break-all select-all bg-[#060b14] p-2 rounded-lg border border-[#1e293b]">-</div>
+                <div class="flex flex-wrap gap-2 justify-center sm:justify-start pt-1">
+                  <button type="button" onclick="downloadOwnerTableQr()" class="px-4 py-2 bg-sky-600 hover:bg-sky-500 text-white font-black rounded-xl text-xs shadow cursor-pointer">📥 Baixar QR Code (SVG)</button>
+                  <button type="button" onclick="copyOwnerTableQrLink()" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold rounded-xl text-xs cursor-pointer">📋 Copiar Link</button>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
         <div id="tab-del-pane-whatsapp" class="hidden space-y-4">
@@ -4179,6 +4790,8 @@
     let selectedCategory = 'Todos';
     let currentOrderType = 'delivery';
     let clientClicks = 0;
+    let activeTableLabel = '';
+    let currentOwnerQrSvg = '';
 
     const savedCustomKey = 'DELIVERY_CUSTOM_' + (store.name || 'STORE');
     const savedCustom = localStorage.getItem(savedCustomKey);
@@ -4198,6 +4811,67 @@
     store.baseCep = CEP_DELIVERY_CONFIG.baseCep;
     store.deliveryKmBase = CEP_DELIVERY_CONFIG.deliveryKmBase;
     store.deliveryExtraKmRate = CEP_DELIVERY_CONFIG.deliveryExtraKmRate;
+
+    function normalizeTableLabel(raw) {
+      const clean = String(raw || '').trim().replace(/\\s+/g, ' ');
+      if (!clean) return '';
+      if (/^mesa\\b/i.test(clean)) {
+        const rest = clean.replace(/^mesa\\s*/i, '').trim();
+        return rest ? ('Mesa ' + rest) : 'Mesa';
+      }
+      return 'Mesa ' + clean;
+    }
+
+    function detectTableFromUrl() {
+      try {
+        const findParam = function (params) {
+          const keys = ['mesa', 'table', 'm'];
+          for (let i = 0; i < keys.length; i++) {
+            const val = params.get(keys[i]);
+            if (val && val.trim()) return val.trim();
+          }
+          let found = '';
+          params.forEach(function (val, k) {
+            if (!found && keys.indexOf(String(k || '').toLowerCase()) !== -1 && val && val.trim()) {
+              found = val.trim();
+            }
+          });
+          return found;
+        };
+
+        const searchVal = findParam(new URLSearchParams(window.location.search || ''));
+        if (searchVal) return normalizeTableLabel(searchVal);
+
+        const rawHash = String(window.location.hash || '').replace(/^#/, '').trim();
+        if (rawHash) {
+          const qIdx = rawHash.indexOf('?');
+          const hashQuery = qIdx !== -1 ? rawHash.slice(qIdx + 1) : rawHash.replace(/^\\//, '');
+          if (hashQuery.indexOf('=') !== -1) {
+            const hashVal = findParam(new URLSearchParams(hashQuery));
+            if (hashVal) return normalizeTableLabel(hashVal);
+          }
+        }
+      } catch (e) {}
+      return '';
+    }
+
+    function applyTableModeUI() {
+      const banner = document.getElementById('table-mode-banner');
+      const bannerLbl = document.getElementById('table-banner-label');
+      const feeBadge = document.getElementById('header-fee-badge');
+      const btn = document.getElementById('checkout-open-btn');
+
+      if (activeTableLabel) {
+        if (bannerLbl) bannerLbl.textContent = activeTableLabel;
+        if (banner) banner.classList.remove('hidden');
+        if (feeBadge) feeBadge.textContent = '🪑 ' + activeTableLabel + ' • Taxa Grátis';
+        if (btn) btn.innerHTML = '<span>🪑</span> Finalizar (' + activeTableLabel + ')';
+      } else {
+        if (banner) banner.classList.add('hidden');
+        if (feeBadge) feeBadge.textContent = '🛵 Taxa: R$ ' + Number(store.deliveryFee || 0).toFixed(2).replace('.', ',');
+        if (btn) btn.innerHTML = '<span>🛒</span> Finalizar Pedido';
+      }
+    }
 
     function saveDeliveryCustomState() {
       try {
@@ -4235,7 +4909,7 @@
 
       container.innerHTML = filtered.map(it => {
         const qty = cart[it.id] || 0;
-        const isOutOfStock = it.stock !== undefined && it.stock !== null && it.stock <= 0;
+        const isOutOfStock = STOCK_MODULE_UNLOCKED && it.stock !== undefined && it.stock !== null && it.stock <= 0;
         return \`
           <div class="bg-[#090d16] border border-[#1e293b] rounded-2xl p-3 flex gap-3 items-center">
             <img src="\${it.image}" class="w-16 h-16 rounded-xl object-cover bg-slate-900 shrink-0">
@@ -4264,7 +4938,7 @@
       const cur = cart[id] || 0;
       const next = cur + delta;
 
-      if (delta > 0 && it && it.stock !== undefined && it.stock !== null && next > it.stock) {
+      if (STOCK_MODULE_UNLOCKED && delta > 0 && it && it.stock !== undefined && it.stock !== null && next > it.stock) {
         alert('Limite de estoque atingido para este item!');
         return;
       }
@@ -4289,6 +4963,7 @@
     }
 
     function setOrderType(type) {
+      if (activeTableLabel) return;
       currentOrderType = type;
       const isDel = type === 'delivery';
       document.getElementById('btn-type-delivery').className = isDel 
@@ -4320,7 +4995,7 @@
         const it = items.find(x => String(x.id) === String(id));
         if (it) sub += it.price * cart[id];
       });
-      const fee = currentOrderType === 'delivery' ? taxaEntregaAtual : 0;
+      const fee = activeTableLabel ? 0 : (currentOrderType === 'delivery' ? taxaEntregaAtual : 0);
       document.getElementById('checkout-total-price').textContent = 'R$ ' + (sub + fee).toFixed(2).replace('.', ',');
     }
 
@@ -4393,7 +5068,7 @@
 
     function atualizarTaxaDeslocamento() {
       var seq = ++_taxaSeq;
-      if (currentOrderType !== 'delivery') { aplicarTaxaEntrega(null); return; }
+      if (activeTableLabel || currentOrderType !== 'delivery') { aplicarTaxaEntrega(null); return; }
       var cepEl = document.getElementById('order-cep');
       var cepCliente = String(cepEl && cepEl.value ? cepEl.value : '').replace(/\\D/g, '');
       var cepBase = String(store.baseCep || '').replace(/\\D/g, '');
@@ -4551,7 +5226,7 @@
       var totalQtd = 0;
       d.itens.forEach(function (x) {
         var it = items.find(function (z) { return String(z.id) === String(x.id); });
-        var max = it && it.stock !== undefined && it.stock !== null ? it.stock : x.qtd;
+        var max = (STOCK_MODULE_UNLOCKED && it && it.stock !== undefined && it.stock !== null) ? it.stock : x.qtd;
         var q = Math.min(x.qtd, max);
         if (q > 0) { cart[x.id] = (cart[x.id] || 0) + q; totalQtd += q; }
       });
@@ -4576,7 +5251,7 @@
         var faltas = [];
         if (!d.nome) faltas.push('nome');
         if (!d.telefone) faltas.push('WhatsApp');
-        if (d.tipo !== 'pickup' && !d.endereco) faltas.push('endereço');
+        if (!activeTableLabel && d.tipo !== 'pickup' && !d.endereco) faltas.push('endereço');
         if (faltas.length) alert('Campos não identificados na mensagem: ' + faltas.join(', ') + '. Preencha manualmente antes de enviar.');
       } else {
         alert('Não consegui identificar itens na mensagem. Os dados lidos foram preenchidos; adicione os itens no cardápio para concluir o pedido.');
@@ -4603,13 +5278,45 @@
         }).join('');
       }
 
-      document.getElementById('checkout-fee-text').textContent = Number(store.deliveryFee || 0).toFixed(2).replace('.', ',');
-      document.getElementById('checkout-pickup-addr-text').textContent = store.pickupAddress || 'Balcão da Loja';
+      const titleEl = document.getElementById('checkout-modal-title');
+      const toggleBox = document.getElementById('order-type-toggle-box');
+      const tableBox = document.getElementById('box-table-confirm');
+      const tableLbl = document.getElementById('box-table-confirm-label');
+      const nameInput = document.getElementById('order-customer-name');
+      const phoneInput = document.getElementById('order-customer-phone');
 
-      setOrderType(currentOrderType);
-      setupClientCepDelivery();
-      atualizarTaxaDeslocamento();
-      updateCheckoutTotalPrice();
+      if (activeTableLabel) {
+        if (titleEl) titleEl.innerHTML = '<span>🪑</span> Pedido na Mesa (' + activeTableLabel + ')';
+        if (toggleBox) toggleBox.classList.add('hidden');
+        if (tableLbl) tableLbl.textContent = activeTableLabel;
+        if (tableBox) tableBox.classList.remove('hidden');
+        document.getElementById('box-delivery-fields').classList.add('hidden');
+        document.getElementById('box-pickup-fields').classList.add('hidden');
+        if (phoneInput) {
+          phoneInput.required = false;
+          phoneInput.placeholder = 'Seu WhatsApp (opcional na mesa)';
+        }
+        try {
+          const savedName = sessionStorage.getItem('TABLE_CUSTOMER_NAME_' + (store.name || 'STORE'));
+          if (savedName && nameInput && !nameInput.value.trim()) nameInput.value = savedName;
+        } catch (e) {}
+        taxaEntregaAtual = 0;
+        updateCheckoutTotalPrice();
+      } else {
+        if (titleEl) titleEl.innerHTML = '<span>🛒</span> Finalizar Pedido';
+        if (toggleBox) toggleBox.classList.remove('hidden');
+        if (tableBox) tableBox.classList.add('hidden');
+        if (phoneInput) {
+          phoneInput.required = true;
+          phoneInput.placeholder = 'Seu WhatsApp (com DDD) *';
+        }
+        document.getElementById('checkout-fee-text').textContent = Number(store.deliveryFee || 0).toFixed(2).replace('.', ',');
+        document.getElementById('checkout-pickup-addr-text').textContent = store.pickupAddress || 'Balcão da Loja';
+        setOrderType(currentOrderType);
+        setupClientCepDelivery();
+        atualizarTaxaDeslocamento();
+        updateCheckoutTotalPrice();
+      }
 
       document.getElementById('checkout-modal').classList.remove('hidden');
     }
@@ -4636,6 +5343,7 @@
     let _deliveryStockSyncTimer = null;
     let _deliveryLastStockChangeAt = 0;
     function scheduleDeliveryStockSync() {
+      if (!STOCK_MODULE_UNLOCKED) return;
       _deliveryLastStockChangeAt = Date.now();
       clearTimeout(_deliveryStockSyncTimer);
       _deliveryStockSyncTimer = setTimeout(function () {
@@ -4646,6 +5354,7 @@
     }
     const SHEET_ESTOQUE_HEADERS = ['Data/Hora', 'Estabelecimento', 'Item', 'Estoque Restante', 'Motivo', 'Sinalizador', 'Categoria', 'Preço'];
     function sendStockToSheet(motivo) {
+      if (!STOCK_MODULE_UNLOCKED) return;
       try {
         var d = new Date();
         var pad = function (n) { return String(n).padStart(2, '0'); };
@@ -4694,6 +5403,7 @@
       return String(s || '').toLocaleLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]/g, '');
     }
     function pullStockFromSheet() {
+      if (!STOCK_MODULE_UNLOCKED) return;
       try {
         if (_deliveryStockSyncTimer || Date.now() - _deliveryLastStockChangeAt < 8000) return;
         loadStockMapFromSheet(store.name || '')
@@ -4741,10 +5451,12 @@
           .catch(function (e) { console.error('Falha ao ler estoque normal na planilha:', e); });
       } catch (e) {}
     }
-    setTimeout(pullStockFromSheet, 1500);
-    setInterval(function () { if (!document.hidden) pullStockFromSheet(); }, 3000);
-    window.addEventListener('focus', pullStockFromSheet);
-    document.addEventListener('visibilitychange', function () { if (!document.hidden) pullStockFromSheet(); });
+    if (STOCK_MODULE_UNLOCKED) {
+      setTimeout(pullStockFromSheet, 1500);
+      setInterval(function () { if (!document.hidden) pullStockFromSheet(); }, 3000);
+      window.addEventListener('focus', pullStockFromSheet);
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) pullStockFromSheet(); });
+    }
 
     function submitOrderWhatsapp() {
       if (orderBlockedGuard()) return;
@@ -4756,8 +5468,12 @@
       const change = (document.getElementById('order-change')?.value || '').trim();
 
       if (!name) { alert('Por favor, informe seu nome.'); return; }
-      if (!phone) { alert('Por favor, informe seu WhatsApp.'); return; }
-      if (currentOrderType === 'delivery' && !addr) { alert('Por favor, informe o endereço de entrega.'); return; }
+      if (!activeTableLabel && !phone) { alert('Por favor, informe seu WhatsApp.'); return; }
+      if (!activeTableLabel && currentOrderType === 'delivery' && !addr) { alert('Por favor, informe o endereço de entrega.'); return; }
+
+      if (activeTableLabel) {
+        try { sessionStorage.setItem('TABLE_CUSTOMER_NAME_' + (store.name || 'STORE'), name); } catch (e) {}
+      }
 
       let subtotal = 0;
       let itemsListText = '';
@@ -4772,24 +5488,32 @@
           itemsListText += \`• \${q}x \${it.name} - R$ \${itemTotal.toFixed(2).replace('.', ',')}\\n\`;
           orderItemsSummary.push(\`\${q}x \${it.name}\`);
 
-          if (it.stock != null) {
+          if (STOCK_MODULE_UNLOCKED && it.stock != null) {
             it.stock = Math.max(0, it.stock - q);
           }
         }
       });
 
-      const fee = currentOrderType === 'delivery' ? taxaEntregaAtual : 0;
+      const fee = activeTableLabel ? 0 : (currentOrderType === 'delivery' ? taxaEntregaAtual : 0);
       const finalTotal = subtotal + fee;
 
       let msg = \`*NOVO PEDIDO - \${store.name.toUpperCase()}*\\n\`;
       msg += \`----------------------------------------\\n\`;
-      msg += \`*Cliente:* \${name}\\n\`;
-      msg += \`*Telefone:* \${phone}\\n\`;
-      msg += \`*Tipo:* \${currentOrderType === 'delivery' ? '🛵 Entrega (Delivery)' : '🏪 Retirada no Local'}\\n\`;
-      if (currentOrderType === 'delivery') {
-        msg += \`*Endereço:* \${addr}\${cep ? \` (CEP: \${cep})\` : ''}\\n\`;
+      if (activeTableLabel) {
+        msg += '*🪑 MESA:* ' + activeTableLabel + '\\n';
+        msg += '*Tipo:* 🪑 Pedido na Mesa (QR Code)\\n';
+        msg += '*Local:* ' + activeTableLabel + ' (Consumo no Restaurante)\\n';
+        msg += '*Cliente:* ' + name + '\\n';
+        if (phone) msg += '*Telefone:* ' + phone + '\\n';
       } else {
-        msg += \`*Retirada em:* \${store.pickupAddress || 'Balcão da Loja'}\\n\`;
+        msg += \`*Cliente:* \${name}\\n\`;
+        msg += \`*Telefone:* \${phone}\\n\`;
+        msg += \`*Tipo:* \${currentOrderType === 'delivery' ? '🛵 Entrega (Delivery)' : '🏪 Retirada no Local'}\\n\`;
+        if (currentOrderType === 'delivery') {
+          msg += \`*Endereço:* \${addr}\${cep ? \` (CEP: \${cep})\` : ''}\\n\`;
+        } else {
+          msg += \`*Retirada em:* \${store.pickupAddress || 'Balcão da Loja'}\\n\`;
+        }
       }
       msg += \`----------------------------------------\\n\`;
       msg += \`*Itens do Pedido:*\\n\${itemsListText}\`;
@@ -4803,32 +5527,34 @@
       }
       msg += \`----------------------------------------\\n\`;
 
-      const existingOrders = JSON.parse(localStorage.getItem('DELIVERY_ORDERS_' + (store.name || 'STORE')) || '[]');
       const now = new Date();
-      existingOrders.unshift({
-        id: String(Date.now()),
-        name: name,
-        phone: phone,
-        type: currentOrderType === 'delivery' ? '🛵 Entrega' : '🏪 Retirada',
-        items: orderItemsSummary.join(', '),
-        total: finalTotal,
-        timestamp: \`\${now.toLocaleDateString('pt-BR')} \${now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}\`
-      });
-      localStorage.setItem('DELIVERY_ORDERS_' + (store.name || 'STORE'), JSON.stringify(existingOrders));
-      _deliveryLastStockChangeAt = Date.now();
+      if (SALES_MODULE_UNLOCKED) {
+        const existingOrders = JSON.parse(localStorage.getItem('DELIVERY_ORDERS_' + (store.name || 'STORE')) || '[]');
+        existingOrders.unshift({
+          id: String(Date.now()),
+          name: name,
+          phone: phone || (activeTableLabel ? 'Na mesa' : ''),
+          type: activeTableLabel ? ('🪑 ' + activeTableLabel + ' (QR Code)') : (currentOrderType === 'delivery' ? '🛵 Entrega' : '🏪 Retirada'),
+          items: orderItemsSummary.join(', '),
+          total: finalTotal,
+          timestamp: \`\${now.toLocaleDateString('pt-BR')} \${now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}\`
+        });
+        localStorage.setItem('DELIVERY_ORDERS_' + (store.name || 'STORE'), JSON.stringify(existingOrders));
+      }
+      if (STOCK_MODULE_UNLOCKED) _deliveryLastStockChangeAt = Date.now();
       saveDeliveryCustomState();
 
       const padN = n => String(n).padStart(2, '0');
       const dataHora = padN(now.getDate()) + '/' + padN(now.getMonth() + 1) + '/' + now.getFullYear() + ' ' + padN(now.getHours()) + ':' + padN(now.getMinutes()) + ':' + padN(now.getSeconds());
-      const tipoTxt = currentOrderType === 'delivery' ? '🛵 Entrega (Delivery)' : '🏪 Retirada no Local';
-      const endRet = currentOrderType === 'delivery' ? (addr + (cep ? ' (CEP: ' + cep + ')' : '')) : (store.pickupAddress || 'Balcão da Loja');
+      const tipoTxt = activeTableLabel ? '🪑 Pedido na Mesa (QR Code)' : (currentOrderType === 'delivery' ? '🛵 Entrega (Delivery)' : '🏪 Retirada no Local');
+      const endRet = activeTableLabel ? (activeTableLabel + ' (Consumo no Restaurante)') : (currentOrderType === 'delivery' ? (addr + (cep ? ' (CEP: ' + cep + ')' : '')) : (store.pickupAddress || 'Balcão da Loja'));
       const linhasPedido = [];
       Object.keys(cart).forEach(id => {
         const it = items.find(x => String(x.id) === String(id));
         if (it) {
           const q = cart[id];
           linhasPedido.push([
-            dataHora, '', name, phone, tipoTxt, endRet,
+            dataHora, '', name, phone || (activeTableLabel ? 'Na mesa' : ''), tipoTxt, endRet,
             it.name, String(q),
             'R$ ' + Number(it.price).toFixed(2).replace('.', ','),
             'R$ ' + (it.price * q).toFixed(2).replace('.', ','),
@@ -4839,7 +5565,7 @@
         }
       });
       if (linhasPedido.length) sendOrderToSheet(store.name, SHEET_HEADERS13, linhasPedido);
-      sendStockToSheet('Baixa por Pedido');
+      if (STOCK_MODULE_UNLOCKED) sendStockToSheet(activeTableLabel ? ('Baixa por Pedido (' + activeTableLabel + ')') : 'Baixa por Pedido');
 
       const cleanPhone = waNumber(store.whatsapp);
       window.open('https://wa.me/' + cleanPhone + '?text=' + encodeURIComponent(msg), '_blank');
@@ -4877,8 +5603,13 @@
 
     function openClientAdminPanel() {
       renderOwnerMenuEditorTable();
-      renderOwnerStockTable();
-      renderOwnerSalesList();
+      if (STOCK_MODULE_UNLOCKED) renderOwnerStockTable();
+      else { const stC = document.getElementById('owner-del-table-container'); if (stC) stC.innerHTML = ''; }
+      if (SALES_MODULE_UNLOCKED) renderOwnerSalesList();
+      else {
+        const slC = document.getElementById('owner-del-sales-container'); if (slC) slC.innerHTML = '';
+        const slB = document.getElementById('owner-total-sales-badge'); if (slB) slB.textContent = 'R$ 0,00';
+      }
       populateOwnerStoreConfig();
 
       const isStockUnlocked = STOCK_MODULE_UNLOCKED;
@@ -4910,6 +5641,7 @@
             : 'px-3.5 py-2 rounded-xl text-xs font-bold text-slate-400 hover:text-white';
         }
       });
+      if (tab === 'config') updateOwnerQrPreview();
     }
 
     function renderOwnerMenuEditorTable() {
@@ -4961,6 +5693,7 @@
 
     function renderOwnerStockTable() {
       const container = document.getElementById('owner-del-table-container');
+      if (!STOCK_MODULE_UNLOCKED) { container.innerHTML = ''; return; }
       container.innerHTML = \`
         <table class="w-full text-left text-xs min-w-[500px] border-collapse bg-[#090d16] rounded-xl overflow-hidden border border-[#1e293b]">
           <thead class="bg-[#060b14] text-slate-400 border-b border-[#1e293b] uppercase text-[10px] font-black">
@@ -4993,20 +5726,25 @@
         const stockEl = document.getElementById('owner-it-stock-' + idx);
         if (nameEl) it.name = nameEl.value.trim();
         if (priceEl) it.price = parseFloat(priceEl.value) || 0;
-        if (stockEl) it.stock = parseInt(stockEl.value, 10) || 0;
+        if (STOCK_MODULE_UNLOCKED && stockEl) it.stock = parseInt(stockEl.value, 10) || 0;
       });
 
-      _deliveryLastStockChangeAt = Date.now();
+      if (STOCK_MODULE_UNLOCKED) _deliveryLastStockChangeAt = Date.now();
       saveDeliveryCustomState();
-      sendStockToSheet('Edição do Proprietário');
+      if (STOCK_MODULE_UNLOCKED) sendStockToSheet('Edição do Proprietário');
       renderCatalog();
       renderOwnerMenuEditorTable();
-      renderOwnerStockTable();
+      if (STOCK_MODULE_UNLOCKED) renderOwnerStockTable();
       alert('✅ Cardápio atualizado! Nomes e preços foram salvos com sucesso.');
     }
 
     function renderOwnerSalesList() {
       const container = document.getElementById('owner-del-sales-container');
+      if (!SALES_MODULE_UNLOCKED) {
+        container.innerHTML = '';
+        document.getElementById('owner-total-sales-badge').textContent = 'R$ 0,00';
+        return;
+      }
       const list = JSON.parse(localStorage.getItem('DELIVERY_ORDERS_' + (store.name || 'STORE')) || '[]');
       let totalSum = 0;
       list.forEach(o => totalSum += Number(o.total || 0));
@@ -5033,6 +5771,7 @@
     }
 
     function clearOwnerHistory() {
+      if (!SALES_MODULE_UNLOCKED) return;
       if (!confirm('Deseja limpar todo o histórico de vendas/pedidos?')) return;
       localStorage.removeItem('DELIVERY_ORDERS_' + (store.name || 'STORE'));
       renderOwnerSalesList();
@@ -5044,6 +5783,137 @@
       document.getElementById('owner-cfg-fee').value = store.deliveryFee ?? 7;
       document.getElementById('owner-cfg-time').value = store.deliveryTime || '35 - 50 min';
       document.getElementById('owner-cfg-address').value = store.pickupAddress || '';
+      const qrUrlEl = document.getElementById('owner-qr-url-input');
+      if (qrUrlEl && !qrUrlEl.value.trim()) {
+        qrUrlEl.value = getCleanMenuBaseUrl();
+      }
+      updateOwnerQrPreview();
+    }
+
+    function getCleanMenuBaseUrl() {
+      if (window.location.protocol === 'https:' || window.location.protocol === 'http:') {
+        return window.location.origin + window.location.pathname;
+      }
+      return 'https://meusite.pages.dev/';
+    }
+
+    function getOwnerTableQrUrl() {
+      const rawTable = (document.getElementById('owner-qr-table-input')?.value || '').trim() || '01';
+      const cleanParam = rawTable.replace(/^mesa\\s*/i, '').trim() || rawTable;
+      const baseInput = (document.getElementById('owner-qr-url-input')?.value || '').trim() || getCleanMenuBaseUrl();
+      const label = normalizeTableLabel(rawTable) || ('Mesa ' + cleanParam);
+      try {
+        const u = new URL(baseInput);
+        u.searchParams.delete('mesa');
+        u.searchParams.delete('table');
+        u.searchParams.delete('m');
+        u.searchParams.set('mesa', cleanParam);
+        return { url: u.toString(), label: label, code: cleanParam };
+      } catch (e) {
+        const cleanBase = baseInput.split('#')[0];
+        const sep = cleanBase.indexOf('?') === -1 ? '?' : '&';
+        return { url: cleanBase + sep + 'mesa=' + encodeURIComponent(cleanParam), label: label, code: cleanParam };
+      }
+    }
+
+    function escSvgText(v) {
+      return String(v == null ? '' : v)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function buildOwnerQrSvgMarkup(url, label) {
+      if (typeof qrcode !== 'function') return '';
+      try {
+        const qr = qrcode(0, 'M');
+        qr.addData(url);
+        qr.make();
+        const count = qr.getModuleCount();
+        const mod = 10;
+        const pad = 24;
+        const qrSize = count * mod;
+        const w = qrSize + pad * 2;
+        const h = qrSize + pad + 64;
+        let pathData = '';
+        for (let r = 0; r < count; r++) {
+          for (let c = 0; c < count; c++) {
+            if (qr.isDark(r, c)) {
+              const x = pad + c * mod;
+              const y = pad + r * mod;
+              pathData += 'M' + x + ' ' + y + 'h' + mod + 'v' + mod + 'h-' + mod + 'z';
+            }
+          }
+        }
+        const safeLabel = escSvgText(label);
+        const safeStore = escSvgText(String(store.name || '').slice(0, 30).toUpperCase());
+        return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + w + ' ' + h + '" width="' + w + '" height="' + h + '" role="img" aria-label="' + safeLabel + '">' +
+          '<rect width="' + w + '" height="' + h + '" rx="14" fill="#ffffff"/>' +
+          '<path d="' + pathData + '" fill="#0f172a" shape-rendering="crispEdges"/>' +
+          '<text x="' + (w / 2) + '" y="' + (pad + qrSize + 32) + '" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="800" fill="#0f172a">' + safeLabel + '</text>' +
+          '<text x="' + (w / 2) + '" y="' + (pad + qrSize + 52) + '" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="11" font-weight="700" fill="#64748b">' + safeStore + '</text>' +
+          '</svg>';
+      } catch (err) {
+        return '';
+      }
+    }
+
+    function updateOwnerQrPreview() {
+      const info = getOwnerTableQrUrl();
+      const linkEl = document.getElementById('owner-qr-link-preview');
+      if (linkEl) linkEl.textContent = info.url;
+      const previewEl = document.getElementById('owner-qr-svg-preview');
+      currentOwnerQrSvg = buildOwnerQrSvgMarkup(info.url, info.label);
+      if (!previewEl) return;
+      if (currentOwnerQrSvg) {
+        previewEl.innerHTML = currentOwnerQrSvg;
+        const svgEl = previewEl.querySelector('svg');
+        if (svgEl) {
+          svgEl.style.width = '100%';
+          svgEl.style.height = 'auto';
+          svgEl.style.display = 'block';
+        }
+      } else {
+        previewEl.innerHTML = '<img src="https://api.qrserver.com/v1/create-qr-code/?format=svg&size=260x260&data=' + encodeURIComponent(info.url) + '" alt="' + escSvgText(info.label) + '" class="w-full h-auto block">';
+      }
+    }
+
+    function downloadOwnerTableQr() {
+      const info = getOwnerTableQrUrl();
+      if (!currentOwnerQrSvg) currentOwnerQrSvg = buildOwnerQrSvgMarkup(info.url, info.label);
+      const fileName = 'qrcode-' + info.label.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.svg';
+      if (currentOwnerQrSvg) {
+        const blob = new Blob([currentOwnerQrSvg], { type: 'image/svg+xml;charset=utf-8' });
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = fileName;
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(blobUrl); }, 1000);
+        return;
+      }
+      const fallbackUrl = 'https://api.qrserver.com/v1/create-qr-code/?format=svg&size=500x500&data=' + encodeURIComponent(info.url);
+      fetch(fallbackUrl)
+        .then(function (r) { return r.blob(); })
+        .then(function (blob) {
+          const blobUrl = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = blobUrl;
+          a.download = fileName;
+          a.click();
+          setTimeout(function () { URL.revokeObjectURL(blobUrl); }, 1000);
+        })
+        .catch(function () { window.open(fallbackUrl, '_blank'); });
+    }
+
+    function copyOwnerTableQrLink() {
+      const info = getOwnerTableQrUrl();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(info.url).then(() => alert('Link copiado: ' + info.url)).catch(() => prompt('Copie o link:', info.url));
+      } else {
+        prompt('Copie o link:', info.url);
+      }
     }
 
     function saveOwnerStoreConfig(e) {
@@ -5124,6 +5994,8 @@
 
     function init() {
       if (checkExpiration()) return;
+      activeTableLabel = detectTableFromUrl();
+      applyTableModeUI();
       renderCategoryTabs();
       renderCatalog();
       updateTotal();
