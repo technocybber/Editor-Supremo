@@ -7,7 +7,6 @@
   <title>EDITOR SUPREMO - Dual Delivery & Buffet</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
   <script>
     tailwind.config = {
       darkMode: 'media',
@@ -259,7 +258,6 @@
     </nav>
 
     <div class="flex items-center gap-2 flex-wrap">
-      <button type="button" onclick="openEditorQrGenerator()" class="bg-violet-600 hover:bg-violet-500 text-white text-xs md:text-sm font-black px-3.5 py-2.5 rounded-xl shadow-lg flex items-center gap-2">📷 QR CODE DE MESA</button>
       <input type="file" id="upload-html-input" accept=".html,.htm,text/html" class="hidden" onchange="handleSmartHtmlUpload(event)">
       <button type="button" onclick="triggerUploadFile()" class="bg-sky-600 hover:bg-sky-500 text-white text-xs md:text-sm font-black px-3.5 py-2.5 rounded-xl shadow-lg flex items-center gap-2">📤 CARREGAR .HTML</button>
       <button type="button" onclick="downloadExportedHtml()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs md:text-sm font-black px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 cursor-pointer">📥 SALVAR E BAIXAR .HTML</button>
@@ -809,150 +807,7 @@
     </div>
   </div>
 
-  <!-- MODAL: QR CODE DE MESA (EDITOR) -->
-  <div id="editor-qr-generator-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-    <div class="bg-[#0f172a] border border-violet-500/40 rounded-2xl w-full max-w-3xl p-5 md:p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between gap-3 pb-3 border-b border-[#1e293b]">
-        <div>
-          <h2 class="text-base font-black text-white">📷 Gerador de QR Code de Mesa</h2>
-          <p class="text-xs text-slate-400 mt-1">Crie e baixe QR Codes do cardápio publicado. O gerador também permanece no HTML exportado.</p>
-        </div>
-        <button type="button" onclick="closeEditorQrGenerator()" class="text-slate-400 hover:text-white font-bold text-lg">✕</button>
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-        <div>
-          <label for="editor-qr-table-input" class="block font-bold text-slate-300 mb-1">Número / nome da mesa</label>
-          <input id="editor-qr-table-input" type="text" value="05" placeholder="Ex.: 05, VIP1" oninput="updateEditorQrPreview()" class="w-full bg-[#090d16] border border-[#1e293b] px-3 py-2.5 rounded-xl text-white outline-none focus:border-violet-500">
-        </div>
-        <div class="sm:col-span-2">
-          <label for="editor-qr-url-input" class="block font-bold text-slate-300 mb-1">URL HTTPS do cardápio publicado</label>
-          <input id="editor-qr-url-input" type="url" placeholder="https://seu-cardapio.pages.dev/" oninput="updateEditorQrPreview()" class="w-full bg-[#090d16] border border-[#1e293b] px-3 py-2.5 rounded-xl text-white outline-none font-mono focus:border-violet-500">
-        </div>
-      </div>
-      <div class="bg-[#090d16] border border-[#1e293b] rounded-2xl p-3 md:p-4 flex flex-col sm:flex-row items-center gap-4">
-        <div class="bg-white p-2 rounded-xl shrink-0 w-44 min-h-44 flex items-center justify-center">
-          <div id="editor-qr-svg-preview" class="w-full"></div>
-        </div>
-        <div class="flex-1 min-w-0 space-y-2 w-full">
-          <div class="text-[11px] font-bold text-slate-300">Link gerado para a mesa</div>
-          <div id="editor-qr-link-preview" class="text-[11px] font-mono text-violet-300 break-all select-all bg-[#060b14] p-2 rounded-lg border border-[#1e293b]">Informe a URL publicada do cardápio.</div>
-          <div class="flex flex-wrap gap-2 pt-1">
-            <button type="button" onclick="downloadEditorTableQr()" class="px-4 py-2 bg-violet-600 hover:bg-violet-500 text-white font-black rounded-xl text-xs shadow">📥 Baixar QR Code (SVG)</button>
-            <button type="button" onclick="copyEditorTableQrLink()" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold rounded-xl text-xs">📋 Copiar link</button>
-            <button type="button" onclick="closeEditorQrGenerator()" class="px-3.5 py-2 text-slate-400 hover:text-white text-xs font-bold">Fechar</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
   <script>
-    let editorCurrentQrSvg = '';
-
-    function getEditorQrStorageKey() {
-      const active = typeof getActiveStore === 'function' ? getActiveStore() : null;
-      return 'EDITOR_MENU_PUBLIC_URL_' + String((active && active.name) || 'STORE').trim().toLocaleLowerCase();
-    }
-
-    function openEditorQrGenerator() {
-      const modal = document.getElementById('editor-qr-generator-modal');
-      const urlInput = document.getElementById('editor-qr-url-input');
-      if (!urlInput.value.trim()) {
-        try { urlInput.value = localStorage.getItem(getEditorQrStorageKey()) || ''; } catch (e) {}
-      }
-      modal.classList.remove('hidden');
-      updateEditorQrPreview();
-    }
-
-    function closeEditorQrGenerator() {
-      document.getElementById('editor-qr-generator-modal').classList.add('hidden');
-    }
-
-    function getEditorQrInfo() {
-      const rawTable = (document.getElementById('editor-qr-table-input').value || '').trim() || '01';
-      const table = rawTable.replace(/^mesa\s*/i, '').trim() || rawTable;
-      const label = /^mesa\b/i.test(rawTable) ? rawTable : ('Mesa ' + rawTable);
-      const base = (document.getElementById('editor-qr-url-input').value || '').trim();
-      if (!base) throw new Error('Informe a URL HTTPS do cardápio publicado.');
-      const url = new URL(base);
-      if (url.protocol !== 'https:') throw new Error('O endereço do cardápio precisa começar com https://.');
-      url.searchParams.delete('mesa');
-      url.searchParams.delete('table');
-      url.searchParams.delete('m');
-      url.searchParams.set('mesa', table);
-      return { url: url.toString(), label: label };
-    }
-
-    function escapeEditorQrText(value) {
-      return String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    }
-
-    function buildEditorQrSvg(url, label) {
-      if (typeof qrcode !== 'function') return '';
-      const qr = qrcode(0, 'M');
-      qr.addData(url);
-      qr.make();
-      const count = qr.getModuleCount();
-      const moduleSize = 10;
-      const pad = 24;
-      const size = count * moduleSize;
-      const width = size + pad * 2;
-      const height = size + pad + 64;
-      let path = '';
-      for (let row = 0; row < count; row++) {
-        for (let col = 0; col < count; col++) {
-          if (qr.isDark(row, col)) {
-            const x = pad + col * moduleSize;
-            const y = pad + row * moduleSize;
-            path += 'M' + x + ' ' + y + 'h' + moduleSize + 'v' + moduleSize + 'h-' + moduleSize + 'z';
-          }
-        }
-      }
-      const active = typeof getActiveStore === 'function' ? getActiveStore() : null;
-      const storeName = escapeEditorQrText(String((active && active.name) || '').slice(0, 30).toUpperCase());
-      const safeLabel = escapeEditorQrText(label);
-      return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + width + ' ' + height + '" width="' + width + '" height="' + height + '" role="img" aria-label="' + safeLabel + '"><rect width="' + width + '" height="' + height + '" rx="14" fill="#ffffff"/><path d="' + path + '" fill="#0f172a" shape-rendering="crispEdges"/><text x="' + (width / 2) + '" y="' + (pad + size + 32) + '" text-anchor="middle" font-family="system-ui, sans-serif" font-size="22" font-weight="800" fill="#0f172a">' + safeLabel + '</text><text x="' + (width / 2) + '" y="' + (pad + size + 52) + '" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="700" fill="#64748b">' + storeName + '</text></svg>';
-    }
-
-    function updateEditorQrPreview() {
-      const link = document.getElementById('editor-qr-link-preview');
-      const preview = document.getElementById('editor-qr-svg-preview');
-      if (!link || !preview) return;
-      try {
-        const info = getEditorQrInfo();
-        editorCurrentQrSvg = buildEditorQrSvg(info.url, info.label);
-        link.textContent = info.url;
-        preview.innerHTML = editorCurrentQrSvg || '<span class="text-xs text-rose-600">Biblioteca QR indisponível.</span>';
-        const svg = preview.querySelector('svg');
-        if (svg) { svg.style.width = '100%'; svg.style.height = 'auto'; svg.style.display = 'block'; }
-        try { localStorage.setItem(getEditorQrStorageKey(), document.getElementById('editor-qr-url-input').value.trim()); } catch (e) {}
-      } catch (error) {
-        editorCurrentQrSvg = '';
-        link.textContent = error.message || 'Confira o endereço do cardápio.';
-        preview.innerHTML = '<span class="text-xs text-slate-500 text-center">O QR aparecerá após informar uma URL HTTPS válida.</span>';
-      }
-    }
-
-    function downloadEditorTableQr() {
-      updateEditorQrPreview();
-      if (!editorCurrentQrSvg) { alert('Informe uma URL HTTPS válida do cardápio antes de baixar.'); return; }
-      const info = getEditorQrInfo();
-      const fileName = 'qrcode-' + info.label.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.svg';
-      const blobUrl = URL.createObjectURL(new Blob([editorCurrentQrSvg], { type: 'image/svg+xml;charset=utf-8' }));
-      const anchor = document.createElement('a');
-      anchor.href = blobUrl;
-      anchor.download = fileName;
-      anchor.click();
-      setTimeout(function () { URL.revokeObjectURL(blobUrl); }, 1000);
-    }
-
-    function copyEditorTableQrLink() {
-      try {
-        const url = getEditorQrInfo().url;
-        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(() => alert('Link copiado.')).catch(() => prompt('Copie o link:', url));
-        else prompt('Copie o link:', url);
-      } catch (error) { alert(error.message || 'Informe uma URL HTTPS válida.'); }
-    }
-
     let currentCatalogMode = 'standard';
     let selectedStandardFilter = 'Todos';
     let selectedEventFilter = 'all';
@@ -981,7 +836,7 @@
       renderSimulatorView();
     }
 
-	const DEFAULT_SHEET_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbz6NyriHqNGGM86rZUH-V9_LUUea6ei8yRnn95dA25cN5qLQLqk1f_jpTr56xDB62Q/exec';
+	const DEFAULT_SHEET_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbyRtP0JthK_60x6Dzt7dMuLTcUWWjokTn93tRAh2vwLqe_lCqMbgUGJaIt1rYzPhwgC/exec';
     function getActiveSheetWebhookUrl(st) {
       const storeObj = st || getActiveStore();
       const u = String((storeObj && storeObj.sheetWebhookUrl) || '').trim();
@@ -1280,6 +1135,7 @@
       updateOpeningHoursStatus();
       document.getElementById('cfg-dev-name').value = getCleanDevLink(active.developerName);
       document.getElementById('cfg-dev-url').value = getCleanDevLink(active.developerUrl);
+      document.getElementById('cfg-sheet-url').value = getActiveSheetWebhookUrl(active);
     }
 
     const OH_DAY_NAMES = { dom: 0, domingo: 0, seg: 1, segunda: 1, ter: 2, terca: 2, qua: 3, quarta: 3, qui: 4, quinta: 4, sex: 5, sexta: 5, sab: 6, sabado: 6 };
@@ -2598,6 +2454,13 @@
       active.developerName = getCleanDevLink(document.getElementById('cfg-dev-name').value);
       active.developerUrl = getCleanDevLink(document.getElementById('cfg-dev-url').value);
 
+      const sheetUrl = document.getElementById('cfg-sheet-url').value.trim();
+      if (sheetUrl && !/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec(?:\?.*)?$/.test(sheetUrl)) {
+        showToast('Informe uma URL válida do Apps Script, terminada em /exec.');
+        return;
+      }
+      active.sheetWebhookUrl = sheetUrl || DEFAULT_SHEET_WEBHOOK_URL;
+
       if (currentCatalogMode === 'standard') saveStandardCache();
       else saveEventCache();
 
@@ -2791,6 +2654,7 @@
       const buildSignature = String(Date.now());
 
       const storeData = Object.assign({}, active, {
+        sheetWebhookUrl: getActiveSheetWebhookUrl(active),
         salesModuleUnlocked: active.salesModuleUnlocked !== false,
         stockModuleUnlocked: active.stockModuleUnlocked !== false,
         expirationDate: active.expirationDate || '',
@@ -3552,7 +3416,7 @@
 
     function toggleChoice(id) {
       const it = items.find(x => String(x.id) === String(id));
-      const isOutOfStock = it && it.stock !== undefined && it.stock !== null && Number(it.stock) <= 0;
+      const isOutOfStock = STOCK_MODULE_UNLOCKED && it && it.stock !== undefined && it.stock !== null && Number(it.stock) <= 0;
       if (isOutOfStock && !chosenEventItems[id]) {
         alert('Este item está esgotado no momento.');
         return;
@@ -3575,7 +3439,7 @@
       const listContainer = document.getElementById('catalog-list');
       const filtered = items.filter(x => selectedCategory === 'all' || x.category === selectedCategory);
       listContainer.innerHTML = filtered.map(it => {
-        const isOutOfStock = it.stock !== undefined && it.stock !== null && Number(it.stock) <= 0;
+        const isOutOfStock = STOCK_MODULE_UNLOCKED && it.stock !== undefined && it.stock !== null && Number(it.stock) <= 0;
         if (isOutOfStock && chosenEventItems[it.id]) delete chosenEventItems[it.id];
         const isChosen = !isOutOfStock && !!chosenEventItems[it.id];
         return \`
@@ -3796,10 +3660,9 @@
     function closeEventQuoteModal() { document.getElementById('event-quote-modal').classList.add('hidden'); }
 
     const SHEET_WEBHOOK_URL = ${JSON.stringify(getActiveSheetWebhookUrl(active))};
-    const SHEET_HEADERS_EVENT_QUOTES = ['Cliente', 'WhatsApp', 'Data do Evento', 'Horário (hs)', 'Nº de Convidados', 'Local/Cidade', 'Prato/Serviço', 'Valor Unit.', 'Total dos Pratos'];
-    const SHEET_HEADERS13 = ['Data/Hora', 'Nº Pedido', 'Cliente', 'Telefone', 'Tipo', 'Endereço/Retirada', 'Item', 'Qtd', 'Valor Unit.', 'Subtotal Item', 'Taxa Entrega', 'Total', 'Pagamento / Situação'];
+    const SHEET_STOCK_STORE_KEY = (store.name || '') + '__EVENTO';
+    const SHEET_HEADERS9 = ['Cliente', 'WhatsApp', 'Data do Evento', 'Horário (hs)', 'Nº de Convidados', 'Local/Cidade', 'Prato/Serviço', 'Valor Unit.', 'Total dos Pratos'];
     function sendOrderToSheet(aba, cabecalho, linhas) {
-      if (!SHEET_WEBHOOK_URL || SHEET_WEBHOOK_URL === 'CONFIGURAR_URL_APPS_SCRIPT') return;
       try {
         fetch(SHEET_WEBHOOK_URL, {
           method: 'POST',
@@ -3814,18 +3677,18 @@
     let _eventStockSyncTimer = null;
     let _eventLastStockChangeAt = 0;
     function scheduleEventStockSync(motivo) {
-      _eventLastStockChangeAt = Date.now();
+      if (STOCK_MODULE_UNLOCKED) _eventLastStockChangeAt = Date.now();
       clearTimeout(_eventStockSyncTimer);
       _eventStockSyncTimer = setTimeout(function () {
         _eventStockSyncTimer = null;
         saveBuffetCustomState();
-        sendStockToSheet(motivo || 'Atualização em tempo real');
+        if (STOCK_MODULE_UNLOCKED) sendStockToSheet(motivo || 'Atualização em tempo real');
       }, 500);
     }
 
     const SHEET_ESTOQUE_HEADERS = ['Data/Hora', 'Estabelecimento', 'Item', 'Estoque Restante', 'Motivo', 'Sinalizador', 'Categoria', 'Preço'];
     function sendStockToSheet(motivo) {
-      if (!SHEET_WEBHOOK_URL || SHEET_WEBHOOK_URL === 'CONFIGURAR_URL_APPS_SCRIPT') return;
+      if (!STOCK_MODULE_UNLOCKED) return;
       try {
         var d = new Date();
         var pad = function (n) { return String(n).padStart(2, '0'); };
@@ -3839,7 +3702,7 @@
           mode: 'no-cors',
           keepalive: true,
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ aba: (store.name || 'Estabelecimento') + ' Estoque', cabecalho: SHEET_ESTOQUE_HEADERS, linhas: linhas })
+          body: JSON.stringify({ aba: 'Estoque_' + SHEET_STOCK_STORE_KEY, cabecalho: SHEET_ESTOQUE_HEADERS, linhas: linhas })
         }).catch(function (e) { console.error('Falha ao enviar estoque evento para a planilha:', e); });
       } catch (e) {}
     }
@@ -3856,8 +3719,7 @@
       });
     }
     function loadStockMapFromSheet(loja) {
-      if (!SHEET_WEBHOOK_URL || SHEET_WEBHOOK_URL === 'CONFIGURAR_URL_APPS_SCRIPT') return Promise.resolve({});
-      var chaveLoja = store.name || '';
+      var chaveLoja = (store.name || '') + '__EVENTO';
       var urlJson = SHEET_WEBHOOK_URL + '?loja=' + encodeURIComponent(chaveLoja) + '&_=' + Date.now();
       if (typeof fetch === 'function') {
         return fetch(urlJson, { cache: 'no-store' })
@@ -3875,6 +3737,7 @@
       return String(s || '').toLocaleLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]/g, '');
     }
     function pullStockFromSheet() {
+      if (!STOCK_MODULE_UNLOCKED) return;
       try {
         if (_eventStockSyncTimer || Date.now() - _eventLastStockChangeAt < 8000) return;
         loadStockMapFromSheet(store.name || '')
@@ -3914,10 +3777,12 @@
           .catch(function (e) { console.error('Falha ao ler estoque do evento na planilha:', e); });
       } catch (e) {}
     }
-    setTimeout(pullStockFromSheet, 1500);
-    setInterval(function () { if (!document.hidden) pullStockFromSheet(); }, 3000);
-    window.addEventListener('focus', pullStockFromSheet);
-    document.addEventListener('visibilitychange', function () { if (!document.hidden) pullStockFromSheet(); });
+    if (STOCK_MODULE_UNLOCKED) {
+      setTimeout(pullStockFromSheet, 1500);
+      setInterval(function () { if (!document.hidden) pullStockFromSheet(); }, 3000);
+      window.addEventListener('focus', pullStockFromSheet);
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) pullStockFromSheet(); });
+    }
 
     function submitEventQuoteWhatsapp() {
       if (orderBlockedGuard()) return;
@@ -3946,7 +3811,7 @@
             totalVal += Number(item.price || 0);
             chosenNames.push(item.name);
             text += '• ' + item.name + ' - R$ ' + Number(item.price).toFixed(2).replace('.', ',') + '\\n';
-          if (item.stock != null) {
+            if (STOCK_MODULE_UNLOCKED && item.stock != null) {
               item.stock = Math.max(0, Number(item.stock) - 1);
             }
           }
@@ -3971,7 +3836,7 @@
           });
           localStorage.setItem('BUFFET_QUOTES_' + (store.name || 'STORE'), JSON.stringify(quotesList));
         }
-        _eventLastStockChangeAt = Date.now();
+        if (STOCK_MODULE_UNLOCKED) _eventLastStockChangeAt = Date.now();
         saveBuffetCustomState();
 
         const evLinhas = [];
@@ -3988,13 +3853,8 @@
             ]);
           }
         });
-        if (evLinhas.length) {
-          const nowStamp = new Date();
-          const horaStamp = String(nowStamp.getHours()).padStart(2, '0') + ':' + String(nowStamp.getMinutes()).padStart(2, '0');
-          const linhasVendaEvento = evLinhas.map(function (linha, indice) { return [nowStamp.toLocaleDateString('pt-BR') + ' ' + horaStamp, String(Date.now()) + '-' + indice, linha[0], linha[1], linha[2], linha[5], linha[6], '1', linha[7], linha[7], 'R$ 0,00', linha[8], 'Pedido enviado pelo catálogo']; });
-          sendOrderToSheet((store.name || 'Estabelecimento') + ' Vendas', SHEET_HEADERS13, linhasVendaEvento);
-        }
-        sendStockToSheet('Baixa por Pedido (' + activeTableLabel + ')');
+        if (evLinhas.length) sendOrderToSheet(store.name, SHEET_HEADERS9, evLinhas);
+        if (STOCK_MODULE_UNLOCKED) sendStockToSheet('Baixa por Pedido (' + activeTableLabel + ')');
 
         window.open('https://wa.me/' + waNumber(store.whatsapp) + '?text=' + encodeURIComponent(text), '_blank');
         chosenEventItems = {};
@@ -4081,7 +3941,7 @@
       } else {
         evLinhas.push([name, phone, evData, time || '', guests || '', evLocal, '', '', '']);
       }
-      sendOrderToSheet((store.name || 'Estabelecimento') + ' Orçamentos', SHEET_HEADERS_EVENT_QUOTES, evLinhas);
+      sendOrderToSheet(store.name, SHEET_HEADERS9, evLinhas);
 
       window.open('https://wa.me/' + waNumber(store.whatsapp) + '?text=' + encodeURIComponent(text), '_blank');
       closeEventQuoteModal();
@@ -5058,7 +4918,7 @@
 
       container.innerHTML = filtered.map(it => {
         const qty = cart[it.id] || 0;
-        const isOutOfStock = it.stock !== undefined && it.stock !== null && it.stock <= 0;
+        const isOutOfStock = STOCK_MODULE_UNLOCKED && it.stock !== undefined && it.stock !== null && it.stock <= 0;
         return \`
           <div class="bg-[#090d16] border border-[#1e293b] rounded-2xl p-3 flex gap-3 items-center">
             <img src="\${it.image}" class="w-16 h-16 rounded-xl object-cover bg-slate-900 shrink-0">
@@ -5087,7 +4947,7 @@
       const cur = cart[id] || 0;
       const next = cur + delta;
 
-      if (delta > 0 && it && it.stock !== undefined && it.stock !== null && next > it.stock) {
+      if (STOCK_MODULE_UNLOCKED && delta > 0 && it && it.stock !== undefined && it.stock !== null && next > it.stock) {
         alert('Limite de estoque atingido para este item!');
         return;
       }
@@ -5476,8 +5336,8 @@
 
     const SHEET_WEBHOOK_URL = ${JSON.stringify(getActiveSheetWebhookUrl(active))};
     const SHEET_HEADERS13 = ['Data/Hora', 'Nº Pedido', 'Cliente', 'Telefone', 'Tipo', 'Endereço/Retirada', 'Item', 'Qtd', 'Valor Unit.', 'Subtotal Item', 'Taxa Entrega', 'Total', 'Pagamento'];
+    const SHEET_STOCK_STORE_KEY = (store.name || '') + '__NORMAL';
     function sendOrderToSheet(aba, cabecalho, linhas) {
-      if (!SHEET_WEBHOOK_URL || SHEET_WEBHOOK_URL === 'CONFIGURAR_URL_APPS_SCRIPT') return;
       try {
         fetch(SHEET_WEBHOOK_URL, {
           method: 'POST',
@@ -5492,6 +5352,7 @@
     let _deliveryStockSyncTimer = null;
     let _deliveryLastStockChangeAt = 0;
     function scheduleDeliveryStockSync() {
+      if (!STOCK_MODULE_UNLOCKED) return;
       _deliveryLastStockChangeAt = Date.now();
       clearTimeout(_deliveryStockSyncTimer);
       _deliveryStockSyncTimer = setTimeout(function () {
@@ -5502,7 +5363,7 @@
     }
     const SHEET_ESTOQUE_HEADERS = ['Data/Hora', 'Estabelecimento', 'Item', 'Estoque Restante', 'Motivo', 'Sinalizador', 'Categoria', 'Preço'];
     function sendStockToSheet(motivo) {
-      if (!SHEET_WEBHOOK_URL || SHEET_WEBHOOK_URL === 'CONFIGURAR_URL_APPS_SCRIPT') return;
+      if (!STOCK_MODULE_UNLOCKED) return;
       try {
         var d = new Date();
         var pad = function (n) { return String(n).padStart(2, '0'); };
@@ -5516,7 +5377,7 @@
           mode: 'no-cors',
           keepalive: true,
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ aba: (store.name || 'Estabelecimento') + ' Estoque', cabecalho: SHEET_ESTOQUE_HEADERS, linhas: linhas })
+          body: JSON.stringify({ aba: 'Estoque_' + SHEET_STOCK_STORE_KEY, cabecalho: SHEET_ESTOQUE_HEADERS, linhas: linhas })
         }).catch(function (e) { console.error('Falha ao enviar estoque normal para a planilha:', e); });
       } catch (e) {}
     }
@@ -5533,8 +5394,7 @@
       });
     }
     function loadStockMapFromSheet(loja) {
-      if (!SHEET_WEBHOOK_URL || SHEET_WEBHOOK_URL === 'CONFIGURAR_URL_APPS_SCRIPT') return Promise.resolve({});
-      var chaveLoja = store.name || '';
+      var chaveLoja = (store.name || '') + '__NORMAL';
       var urlJson = SHEET_WEBHOOK_URL + '?loja=' + encodeURIComponent(chaveLoja) + '&_=' + Date.now();
       if (typeof fetch === 'function') {
         return fetch(urlJson, { cache: 'no-store' })
@@ -5552,6 +5412,7 @@
       return String(s || '').toLocaleLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-z0-9]/g, '');
     }
     function pullStockFromSheet() {
+      if (!STOCK_MODULE_UNLOCKED) return;
       try {
         if (_deliveryStockSyncTimer || Date.now() - _deliveryLastStockChangeAt < 8000) return;
         loadStockMapFromSheet(store.name || '')
@@ -5599,10 +5460,12 @@
           .catch(function (e) { console.error('Falha ao ler estoque normal na planilha:', e); });
       } catch (e) {}
     }
-    setTimeout(pullStockFromSheet, 1500);
-    setInterval(function () { if (!document.hidden) pullStockFromSheet(); }, 3000);
-    window.addEventListener('focus', pullStockFromSheet);
-    document.addEventListener('visibilitychange', function () { if (!document.hidden) pullStockFromSheet(); });
+    if (STOCK_MODULE_UNLOCKED) {
+      setTimeout(pullStockFromSheet, 1500);
+      setInterval(function () { if (!document.hidden) pullStockFromSheet(); }, 3000);
+      window.addEventListener('focus', pullStockFromSheet);
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) pullStockFromSheet(); });
+    }
 
     function submitOrderWhatsapp() {
       if (orderBlockedGuard()) return;
@@ -5634,7 +5497,7 @@
           itemsListText += \`• \${q}x \${it.name} - R$ \${itemTotal.toFixed(2).replace('.', ',')}\\n\`;
           orderItemsSummary.push(\`\${q}x \${it.name}\`);
 
-          if (it.stock != null) {
+          if (STOCK_MODULE_UNLOCKED && it.stock != null) {
             it.stock = Math.max(0, it.stock - q);
           }
         }
@@ -5687,7 +5550,7 @@
         });
         localStorage.setItem('DELIVERY_ORDERS_' + (store.name || 'STORE'), JSON.stringify(existingOrders));
       }
-      _deliveryLastStockChangeAt = Date.now();
+      if (STOCK_MODULE_UNLOCKED) _deliveryLastStockChangeAt = Date.now();
       saveDeliveryCustomState();
 
       const padN = n => String(n).padStart(2, '0');
@@ -5710,8 +5573,8 @@
           ]);
         }
       });
-      if (linhasPedido.length) sendOrderToSheet((store.name || 'Estabelecimento') + ' Vendas', SHEET_HEADERS13, linhasPedido);
-      sendStockToSheet(activeTableLabel ? ('Baixa por Pedido (' + activeTableLabel + ')') : 'Baixa por Pedido');
+      if (linhasPedido.length) sendOrderToSheet(store.name, SHEET_HEADERS13, linhasPedido);
+      if (STOCK_MODULE_UNLOCKED) sendStockToSheet(activeTableLabel ? ('Baixa por Pedido (' + activeTableLabel + ')') : 'Baixa por Pedido');
 
       const cleanPhone = waNumber(store.whatsapp);
       window.open('https://wa.me/' + cleanPhone + '?text=' + encodeURIComponent(msg), '_blank');
